@@ -1,6 +1,6 @@
 # Riverwatch NI
 
-River levels and an experimental 24 hour outlook for nine Northern Ireland rivers, as a phone app that installs from the browser and works offline.
+River levels and an experimental 24 hour outlook for 19 Northern Ireland rivers, as a phone app that installs from the browser and works offline.
 
 **Open the app:** https://mcneillium.github.io/riverwatch-ni/
 **Case study:** https://mcneillium.github.io/riverwatch-ni/case-study.html
@@ -10,7 +10,7 @@ River levels and an experimental 24 hour outlook for nine Northern Ireland river
 - Explains how reliable the outlook was on each river in an honest test (trained before January 2024, scored on 2024 to 2026 using the rain forecast issued the day before).
 
 ## How it works
-Gradient-boosted quantile models (scikit-learn) and an LSTM (PyTorch), averaged, using recent levels, upstream gauges, past rain, a wetness index and Met Office and ECMWF rain forecasts blended 50/50. On the test it removed 45 to 55% of the error of assuming the river stays where it is, 24 hours ahead. Full write-up in the case study.
+Gradient-boosted quantile models (scikit-learn) and an LSTM (PyTorch), averaged, using recent levels, upstream gauges, past rain, a wetness index and Met Office and ECMWF rain forecasts blended 50/50. On the test it removed 39 to 56% of the error of assuming the river stays where it is, 24 hours ahead. Full write-up in the case study.
 
 This repository holds the published app only. The site is refreshed by hand a few times a day.
 
