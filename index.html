@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverwatch NI</title>
+<meta name="theme-color" content="#0b3c4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="claude:search" content="A phone-first river level app for Northern Ireland rivers. It lists each river's current level and status, then shows a chart of the last 48 hours with a shaded 24 hour outlook band, the expected level at 3, 6, 12 and 24 hours, and how reliable the outlook proved in testing. Like a flood or river level checker, with an experimental forecast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE everyday tool, calm and exact, for people who live near rivers
+   IDEA a gauging station's staff gauge: a graduated post in moving water, marks painted on it
+   PICTURE per river, the level drawn as water on a staff gauge with the high mark painted on; in a river, the last 48 hours and the next 24 as a band
+   COLOUR deep river teal band, white ground, water blue, amber for a watch, red for high
+   TYPE Space Grotesk for names and levels, Inter for text
+   LAYOUT laptop: header band, river cards in two columns; phone: one column, chart first under the title */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#eaf4f7}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font:700 20px "Space Grotesk",sans-serif;letter-spacing:-.01em}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#eaf4f7;color:var(--band)}
+nav a:focus-visible,.card:focus-visible,.back:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
+.stale{background:var(--watchbg);color:var(--watch);font-weight:600;font-size:14px;padding:10px max(16px,4vw);text-align:center}
+</style>
+<header>
+<div class="wrap">
+<a class="brand" href="#rivers"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="12" y="2" width="6" height="26" rx="1.5" fill="#eaf4f7"/><path d="M12 7h3M12 12h4M12 17h3M12 22h4" stroke="#0b3c4d" stroke-width="1.6"/><path d="M1 20c4-3 8 3 14 0s10 3 14 0v10H1z" fill="#5aa9de"/></svg><b>Riverwatch NI</b></a>
+<nav aria-label="Main"><a href="#rivers" id="nav-rivers">My rivers</a><a href="#reliable" id="nav-reliable">How reliable</a></nav>
+</div>
+</header>
+<div id="stale" class="stale" hidden></div>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:40px}
+.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin-bottom:20px}
+.lead h1{font-size:clamp(32px,5vw,44px)}
+.lead p{margin:0;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--water);transform:translateY(-1px)}
+.card h2{font-size:21px}
+.card .river{color:var(--soft);font-size:14px;margin:2px 0 10px}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.big{font-size:40px;font-weight:600;white-space:nowrap}
+.big small{font-size:18px;font-weight:500;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.s-calm{background:var(--calmbg);color:var(--calm)}.s-watch{background:var(--watchbg);color:var(--watch)}.s-high{background:var(--highbg);color:var(--high)}
+.next{font-size:15px;color:var(--soft);margin-top:6px}
+.next b{color:var(--ink);font-weight:600;white-space:nowrap}
+.staff{height:150px}
+.staff svg{width:64px;height:150px;display:block}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
+</style>
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<style>
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--water);text-decoration:none;margin-bottom:6px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.top .sub{color:var(--soft);margin-top:4px;font-size:15px}
+.fig{position:relative;height:clamp(260px,38vw,360px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:10px 2px 18px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);text-align:center}
+.tile .h{font-size:13px;color:var(--soft)}
+.tile .m{font:600 22px "Space Grotesk",sans-serif;white-space:nowrap}
+.tile .r{font-size:13px;color:var(--soft);white-space:nowrap}
+.tile.warn .r{color:var(--watch);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.box{border-radius:16px;padding:18px;background:var(--wash)}
+.box.watch{background:var(--watchbg)}
+.box.high{background:var(--highbg)}
+.box h3{font-size:19px;margin-bottom:6px}
+.box p{margin:6px 0 0}
+.facts{border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts div:last-child{border-bottom:0}
+.facts b{white-space:nowrap}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:34px}}
+</style>
+
+<style>
+.rel h1{font-size:clamp(30px,5vw,44px);margin-bottom:8px}
+.rel .intro{color:var(--soft);max-width:68ch;margin:0 0 22px}
+.rv{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--card)}
+.rv h2{font-size:22px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:14px}
+.stat{border-radius:12px;background:var(--wash);padding:12px 14px}
+.stat .n{font:600 28px "Space Grotesk",sans-serif}
+.stat .t{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--soft);font-size:13px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.cant{columns:2 18em;gap:28px;margin:4px 0 0;padding-left:20px}
+.cant li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;padding-top:20px;padding-bottom:28px}
+footer p{margin:0}
+footer b{color:var(--ink)}
+@media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="wrap">
+<p><b>Experimental outlook, not a flood warning.</b> Readings are provisional and can be revised. Do not rely on this page for safety decisions. For flooding, call the Flooding Incident Line on <b>0300 2000 100</b>; in an emergency call 999.</p>
+<p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const DATA = Array.isArray(window.RIVERWATCH) ? window.RIVERWATCH : [];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = r => r.station.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const name = r => r.river || r.station.replace(/_/g, " ");
+const m2 = v => Number(v).toFixed(2);
+const local = s => { const [d, t] = s.split(" "); const [y, mo, da] = d.split("-").map(Number); const [h, mi] = t.split(":").map(Number); return new Date(y, mo - 1, da, h, mi); };
+const hhmm = s => s.slice(11, 16);
+const dayLabel = s => { const d = local(s), now = new Date(); const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / 864e5); return diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff === -1 ? "yesterday" : d.toLocaleDateString("en-GB", {weekday: "long"}); };
+const STATUS = {
+  "steady": ["Steady", "s-calm"], "falling": ["Falling", "s-calm"], "rising": ["Rising", "s-calm"],
+  "rise possible": ["Rise possible", "s-watch"], "high": ["High", "s-high"], "very high": ["Very high", "s-high"]
+};
+const chip = r => { const [t, c] = STATUS[r.status] || [r.status, "s-calm"]; return `<span class="chip ${c}">${esc(t)}</span>`; };
+const day = r => r.outlook.find(o => o.hours_ahead === 24) || r.outlook[r.outlook.length - 1];
+
+function staff(r) {
+  const top = Math.max(r.very_high_mark_m, r.level_m, day(r).high) * 1.08, H = 150, y = v => H - 8 - (v / top) * (H - 16);
+  const ticks = [];
+  for (let v = 0; v <= top; v += top > 3 ? 0.5 : 0.25) ticks.push(`<path d="M22 ${y(v).toFixed(1)}h${Math.round(v * 100) % 100 === 0 ? 12 : 7}" stroke="#0b3c4d" stroke-width="1.4"/>`);
+  return `<svg viewBox="0 0 64 ${H}" role="img" aria-label="Level ${m2(r.level_m)} metres; high mark ${m2(r.high_mark_m)} metres">
+    <rect x="20" y="4" width="22" height="${H - 8}" rx="3" fill="#f4f1e8" stroke="#c9c2ad"/>${ticks.join("")}
+    <path d="M14 ${y(r.high_mark_m)}h36" stroke="var(--watch)" stroke-width="2.5"/>
+    <path d="M14 ${y(r.very_high_mark_m)}h36" stroke="var(--high)" stroke-width="2.5"/>
+    <path d="M0 ${y(r.level_m)} q8 -4 16 0 t16 0 t16 0 t16 0 V${H} H0z" fill="var(--water)" opacity=".85"/>
+  </svg>`;
+}
+
+function rivers() {
+  if (!DATA.length) return `<div class="empty">No outlooks yet. Run <code>python outlook.py now Newforge Kilmore_Bridge</code> to fill this page.</div>`;
+  const when = DATA.map(r => r.reading_uk_time).sort().pop();
+  return `<div class="lead"><h1>My rivers</h1><p>Latest reading ${esc(hhmm(when))} ${esc(dayLabel(when))}. Outlook for the next 24 hours.</p></div>
+  <div class="grid">${DATA.map(r => { const d = day(r); return `
+    <a class="card" href="#river-${esc(slug(r))}">
+      <div class="staff">${staff(r)}</div>
+      <div><div class="row"><h2>${esc(name(r))}</h2>${chip(r)}</div>
+        <div class="river">DfI gauge ${esc(r.station.replace(/_/g, " "))} · high mark ${esc(m2(r.high_mark_m))} m</div>
+        <div class="big">${esc(m2(r.level_m))}<small> m</small></div>
+        <div class="next">By ${esc(hhmm(d.uk_time))} ${esc(dayLabel(d.uk_time))}: likely <b>${esc(m2(d.mid))} m</b>, range ${esc(m2(d.low))} to ${esc(m2(d.high))} m</div>
+      </div></a>`; }).join("")}</div>`;
+}
+
+function why(r) {
+  const d = day(r), crossing = r.outlook.find(o => o.high >= r.high_mark_m), rain = r.rain_next_24h_mm;
+  const rainTxt = rain >= 0.5 ? `${rain.toFixed(rain < 10 ? 1 : 0)} mm of rain is forecast over the next 24 hours.` : "No rain of note is forecast for the next 24 hours.";
+  if (r.status === "very high" || r.status === "high") return ["high", `Why "${STATUS[r.status][0].toLowerCase()}"?`, `The river is above its ${r.status === "high" ? "high" : "very high"} mark, a level it reaches on only ${r.status === "high" ? "5" : "1"}% of hours. ${rainTxt} Check official advice and take care near the water.`];
+  if (r.status === "rise possible") return ["watch", `Why "rise possible"?`, `${rainTxt} The middle estimate stays below the high mark (${m2(r.high_mark_m)} m), but the upper estimate reaches it within ${crossing ? crossing.hours_ahead : 24} hours. In testing, about ${r.accuracy ? r.accuracy.very_high_watches_right_24h_pct : 35}% of watches like this were followed by a real rise.`];
+  const ch = d.mid - r.level_m;
+  return ["", `Why "${STATUS[r.status][0].toLowerCase()}"?`, `${rainTxt} The likely level in 24 hours is ${m2(d.mid)} m, ${Math.abs(ch) < 0.005 ? "about the same as now" : `${Math.abs(ch * 100).toFixed(0)} cm ${ch > 0 ? "higher" : "lower"} than now`}, and even the upper estimate (${m2(d.high)} m) stays ${m2(r.high_mark_m - d.high)} m below the high mark.`];
+}
+
+function river(r) {
+  const [cls, title, text] = why(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
+  const tiles = r.outlook.filter(o => o.hours_ahead > 1).map(o => `<div class="tile${o.high >= r.high_mark_m ? " warn" : ""}"><div class="h">+${o.hours_ahead} h · ${esc(hhmm(o.uk_time))}</div><div class="m">${esc(m2(o.mid))} m</div><div class="r">${esc(m2(o.low))} to ${esc(m2(o.high))}</div></div>`).join("");
+  return `<a class="back" href="#rivers">Back to my rivers</a>
+  <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
+    <div class="row" style="gap:14px">${chip(r)}<span class="big">${esc(m2(r.level_m))}<small> m</small></span></div></div>
+  <div class="fig" id="chart" data-st="${esc(slug(r))}"><svg aria-hidden="true"></svg></div>
+  <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span></div>
+  <div class="tiles">${tiles}</div>
+  <div class="two"><div class="box ${cls}"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>
+    <div class="facts">
+      <div><span>Rain forecast, next 24 h</span><b>${esc(r.rain_next_24h_mm.toFixed(1))} mm</b></div>
+      <div><span>High mark (top 5% of hours)</span><b>${esc(m2(r.high_mark_m))} m</b></div>
+      <div><span>Very high mark (top 1%)</span><b>${esc(m2(r.very_high_mark_m))} m</b></div>
+      <div><span>Highest since records here began</span><b>${esc(m2(r.record_max_m))} m</b></div>
+      ${a24 ? `<div><span>Typical error a day ahead, in testing</span><b>${esc(a24.typical_error_cm)} cm</b></div>` : ""}
+    </div></div>
+  <p class="note"><a href="#reliable">How reliable is this?</a> · Upstream gauges used: ${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ") : "none on this river")}</p>`;
+}
+
+function reliable() {
+  return `<div class="rel"><h1>How reliable is this?</h1>
+  <p class="intro">Each river's model was trained on readings before 10 January 2024 and then tested on every hour from then to December 2026, fed the rain forecast that was issued the day before. That is the same position the app is in now, so these figures are what to expect.</p>
+  ${DATA.filter(r => r.accuracy).map(r => { const a = r.accuracy, h24 = a.by_horizon.find(h => h.hours_ahead === 24);
+    return `<section class="rv"><h2>${esc(name(r))}</h2>
+    <div class="stats">
+      <div class="stat"><div class="n">${esc(h24.error_removed_pct)}%</div><div class="t">less error a day ahead than assuming the river stays as it is</div></div>
+      <div class="stat"><div class="n">${esc(a.very_high_caught_24h_pct)}%</div><div class="t">of rises to a very high level flagged a day ahead</div></div>
+      <div class="stat"><div class="n">${esc(a.very_high_watches_right_24h_pct)}%</div><div class="t">of those watches followed by a real rise</div></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Hours ahead</th><th>Less error than no change</th><th>Typical error</th><th>Error on big rises</th><th>Range held the outcome</th></tr></thead>
+    <tbody>${a.by_horizon.map(h => `<tr><td>${esc(h.hours_ahead)}</td><td>${esc(h.error_removed_pct)}%</td><td>${esc(h.typical_error_cm)} cm</td><td>${esc(h.big_rise_error_cm)} cm</td><td>${esc(h.band_holds_pct)}%</td></tr>`).join("")}</tbody></table></div>
+    ${a.very_high_caught_24h_pct < 60 ? `<p class="note"><strong>Fair for big floods only.</strong> About half of the rises to a very high level here were not flagged a day ahead, so check the upper end of the range and official warnings.</p>` : ""}
+    ${a.very_high_watches_right_24h_pct < 35 ? `<p class="note">Most watches here (about ${esc(100 - a.very_high_watches_right_24h_pct)} in 100) were not followed by a very high rise. Treat a watch as a reason to keep an eye on the river, not as a forecast of flooding.</p>` : ""}
+    ${a.very_high_events_in_test != null && a.very_high_events_in_test < 10 ? `<p class="note">Only ${esc(a.very_high_events_in_test)} very high events happened here in the test period, so the flagged and right figures are rough.</p>` : ""}
+    </section>`; }).join("")}
+  <section class="rv"><h2>What it cannot do</h2><ul class="cant">
+    <li>The most likely level often undershoots the biggest rises. Watch the upper end of the range.</li>
+    <li>It knows nothing about blocked culverts, tides, surface water or burst banks.</li>
+    <li>It is only as good as the rain forecast. A storm the forecast misses will surprise it.</li>
+    <li>Readings are provisional. A faulty gauge reading means a faulty outlook.</li>
+  </ul></section></div>`;
+}
+
+function chart() {
+  const box = document.getElementById("chart");
+  if (!box) return;
+  const r = DATA.find(x => slug(x) === box.dataset.st), s = box.querySelector("svg");
+  const W = box.clientWidth, H = box.clientHeight, L = 46, R = 14, T = 16, B = 30;
+  const t0 = local(r.reading_uk_time).getTime(), hr = 36e5;
+  const past = r.last_48h.map(p => [(local(p.uk_time) - t0) / hr, p.level_m]);
+  const fut = [{hours_ahead: 0, low: r.level_m, mid: r.level_m, high: r.level_m}, ...r.outlook];
+  const vals = [...past.map(p => p[1]), ...fut.map(o => o.low), ...fut.map(o => o.high)];
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const showMark = r.high_mark_m - hi < Math.max(0.6, (hi - lo) * 3);
+  if (showMark) hi = Math.max(hi, r.high_mark_m);
+  const pad = Math.max((hi - lo) * 0.15, 0.03); lo -= pad; hi += pad;
+  const x = h => L + (h + 48) / 72 * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find(st => (hi - lo) / st <= 5) || 1;
+  let g = "";
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(step < 0.1 ? 2 : 1)}</text>`;
+  const marks = W < 520 ? [-48, -24, 0, 24] : [-48, -36, -24, -12, 0, 12, 24];
+  marks.forEach(h => g += `<text x="${x(h)}" y="${H - 9}" text-anchor="${h === -48 ? "start" : h === 24 ? "end" : "middle"}">${h === 0 ? "Now" : (h > 0 ? "+" : "") + h + " h"}</text>`);
+  const band = fut.map(o => `${x(o.hours_ahead)},${y(o.high)}`).join(" ") + " " + [...fut].reverse().map(o => `${x(o.hours_ahead)},${y(o.low)}`).join(" ");
+  const line = past.map(p => `${x(p[0])},${y(p[1])}`).join(" ");
+  const mid = fut.map(o => `${x(o.hours_ahead)},${y(o.mid)}`).join(" ");
+  const markTxt = showMark ? `<line x1="${L}" x2="${W - R}" y1="${y(r.high_mark_m)}" y2="${y(r.high_mark_m)}" stroke="var(--watch)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L + 6}" y="${y(r.high_mark_m) - 6}">High mark</text>`
+    : `<text x="${W - R}" y="${T + 12}" text-anchor="end">High mark ${m2(r.high_mark_m)} m is ${m2(r.high_mark_m - r.level_m)} m above now, off this scale</text>`;
+  s.innerHTML = g + `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="2 4"/>`
+    + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + markTxt
+    + `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`
+    + `<polyline points="${mid}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="7 5"/>`
+    + `<circle cx="${x(0)}" cy="${y(r.level_m)}" r="5" fill="var(--ink)"/>`;
+}
+
+const view = document.getElementById("view");
+const chartObs = new ResizeObserver(chart);
+function route() {
+  const h = location.hash.slice(1) || "rivers";
+  const r = h.startsWith("river-") ? DATA.find(x => "river-" + slug(x) === h) : null;
+  view.innerHTML = h === "reliable" ? reliable() : r ? river(r) : rivers();
+  document.getElementById("nav-rivers").toggleAttribute("aria-current", h !== "reliable");
+  document.getElementById("nav-reliable").toggleAttribute("aria-current", h === "reliable");
+  document.querySelectorAll("nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+  document.title = r ? `${name(r)} · Riverwatch NI` : "Riverwatch NI";
+  const c = document.getElementById("chart");
+  if (c) { chartObs.disconnect(); chartObs.observe(c); chart(); }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+
+const newest = DATA.map(r => r.issued_utc).sort().pop();
+if (newest) {
+  const age = (Date.now() - new Date(newest.replace(" ", "T") + "Z").getTime()) / 36e5;
+  if (age > 3) { const b = document.getElementById("stale"); b.hidden = false; b.textContent = `These outlooks are ${age < 48 ? Math.round(age) + " hours" : Math.round(age / 24) + " days"} old. Levels may have changed since; check the DfI river level viewer for current readings.`; }
+}
+}
+</script>
+<script>
+// Installable app: register the offline worker only on the hosted site (not in a single-file copy).
+if ("serviceWorker" in navigator && location.protocol === "https:" && document.querySelector('script[src="data.js"]'))
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

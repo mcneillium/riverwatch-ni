@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverwatch NI: case study</title>
+<meta name="description" content="How Riverwatch NI forecasts river levels 24 hours ahead for nine Northern Ireland rivers, and how well it did on an honest test.">
+<meta name="theme-color" content="#0b3c4d">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Same voice and palette as the app: calm and exact, deep river teal, Space Grotesk for figures. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#f5f9fa,#0d222a);--band:#0b3c4d;
+  --s1:light-dark(#257de0,#338ced);--s1soft:light-dark(#84b9f3,#1757ac);--s2:light-dark(#f47230,#e76624);--grid:light-dark(#e6edef,#1a313a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:48px 20px 40px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header .wrap{padding:0}
+.kicker{font:600 13px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fd3e6;margin:0 0 14px}
+h1{font:700 clamp(30px,6vw,44px)/1.1 "Space Grotesk",sans-serif;margin:0 0 14px;letter-spacing:-.01em}
+.lede{font-size:19px;color:#d4e8ef;margin:0 0 22px;max-width:620px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta a{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none}
+.cta a.primary{background:#fff;color:var(--band)}
+.cta a.ghost{border:1.5px solid #6fb6cc;color:#fff}
+.byline{font-size:14px;color:#9fd3e6;margin:22px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:-24px auto 8px;max-width:760px;padding:0 20px;position:relative}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile .n{font:700 30px/1 "Space Grotesk",sans-serif;color:var(--ink)}
+.tile .t{font-size:14px;color:var(--soft);margin-top:8px;line-height:1.4}
+h2{font:700 24px/1.25 "Space Grotesk",sans-serif;margin:46px 0 12px}
+h3{font:600 18px/1.3 "Space Grotesk",sans-serif;margin:26px 0 8px}
+p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:0 0 6px}
+.soft{color:var(--soft)}
+figure{margin:20px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px 12px}
+figcaption{font-size:15px;color:var(--soft);margin-top:6px}
+figure h3{margin:0 0 4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:4px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:13px Inter,sans-serif;fill:var(--soft)}
+svg .lbl{fill:var(--ink);font-weight:500}
+details{margin:8px 0 0}
+summary{cursor:pointer;font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 4px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:13px;color:var(--soft)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin-bottom:12px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--band);color:#fff;font:600 14px/26px "Space Grotesk",sans-serif;text-align:center}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.split{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h3{margin-top:0}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:22px 0 40px;font-size:14px;color:var(--soft)}
+a{color:var(--s1)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .1s;max-width:240px;z-index:9}
+.hit{fill:transparent;cursor:default}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="kicker">Case study · machine learning · Northern Ireland</p>
+  <h1>Riverwatch NI: river levels, 24 hours ahead</h1>
+  <p class="lede">A phone app that shows where nine Northern Ireland rivers are now and where they are likely to be tomorrow, with an honest account of how often it is right.</p>
+  <div class="cta"><a class="primary" href="index.html#rivers">Open the app</a><a class="ghost" href="#results">Jump to the results</a></div>
+  <p class="byline">Paul McNeill · data analyst · December 2026</p>
+</div></header>
+
+<div class="tiles">
+  <div class="tile"><div class="n">9</div><div class="t">rivers with a live hourly outlook</div></div>
+  <div class="tile"><div class="n">45–55%</div><div class="t">less error a day ahead than assuming the river stays as it is</div></div>
+  <div class="tile"><div class="n">39</div><div class="t">rivers tested with a daily version first</div></div>
+  <div class="tile"><div class="n">3 years</div><div class="t">of unseen data in the test, scored hour by hour</div></div>
+</div>
+
+<main class="wrap">
+<h2>The problem</h2>
+<p>DfI Rivers publishes live river levels for Northern Ireland, but only as they are now. Anglers, canoe clubs, farmers and people living near rivers want to know where a river is heading: will it be higher tomorrow, and by how much? Northern Ireland has no public river level forecast at this scale, so I built one and tested it as if it had been running since January 2024.</p>
+
+<h2>The data</h2>
+<div class="scroll"><table>
+<thead><tr><th>Source</th><th>What it gives</th><th>Licence</th></tr></thead>
+<tbody>
+<tr><td>DfI Rivers hydrometric viewer</td><td>River levels every 15 minutes, 2017 onwards</td><td>Open Government Licence v3.0</td></tr>
+<tr><td>Open-Meteo archive</td><td>Hourly rain as it fell (reanalysis)</td><td>CC BY 4.0, non-commercial</td></tr>
+<tr><td>Open-Meteo previous runs</td><td>Rain as forecast the day before (Met Office and ECMWF models)</td><td>CC BY 4.0, non-commercial</td></tr>
+<tr><td>National River Flow Archive</td><td>Daily flows for the first 39-river test</td><td>NRFA terms</td></tr>
+<tr><td>Google flood forecasting reforecasts</td><td>A benchmark to compare against</td><td>CC BY 4.0</td></tr>
+</tbody></table></div>
+<p class="soft">I asked DfI Rivers before building on their data. They confirmed the Open Government Licence allows this use with attribution.</p>
+
+<h2>The method</h2>
+<ol class="steps">
+<li><strong>Predict the change, not the level.</strong> Each model learns how far the river will rise or fall in 1, 3, 6, 12 and 24 hours. That keeps one model working across rivers of very different sizes.</li>
+<li><strong>Describe the catchment.</strong> Inputs are recent level changes, rain over the last hour to the last week, a wetness index (how much rain has soaked in recently), season, and the rain forecast for each hour ahead.</li>
+<li><strong>Look upstream.</strong> Where a gauge sits upstream (Drumiller and Feney for the Lagan, Bannfield for Moyallan), its level goes in too, because a rise there reaches the town hours later.</li>
+<li><strong>Two models, averaged.</strong> Gradient-boosted trees (scikit-learn) and a recurrent neural network (an LSTM in PyTorch) that reads the last 72 hours in order. Both predict a range (10th, 50th and 90th percentiles), not just one number.</li>
+<li><strong>Blend two rain forecasts.</strong> Met Office and ECMWF forecasts averaged 50/50, which beat either one alone.</li>
+<li><strong>Calibrate the range.</strong> The band is widened using the last 15% of the training years, so that about 80% of real outcomes fall inside it.</li>
+</ol>
+
+<h2>The honest test</h2>
+<p>The easy mistake in forecasting is to test with the rain that actually fell. That looks good on paper and fails in real use, because real rain forecasts are wrong. So:</p>
+<ul>
+<li>Every model was trained only on data before 10 January 2024.</li>
+<li>It was then scored on every hour from then to December 2026, using the rain forecast <em>issued the day before</em>, exactly what the app has to work with today.</li>
+<li>The yardstick is "no change": assuming the river in 24 hours will be where it is now. "Error removed" is how much of that simple guess's error the model takes away.</li>
+<li>Alerts were scored separately: of the rises to a very high level (the river's top 1%), how many did it flag a day ahead, and how many of its flags were real?</li>
+</ul>
+
+<h2 id="results">Results</h2>
+<figure>
+  <h3>Every river improved with the final model</h3>
+  <div class="legend"><span><i class="sw" style="background:var(--s1soft)"></i>First model</span><span><i class="sw" style="background:var(--s1)"></i>Final model</span></div>
+  <svg id="dumb" role="img" aria-label="Error removed 24 hours ahead, first and final model, for nine rivers"></svg>
+  <figcaption>Error removed 24 hours ahead, compared with assuming no change, on the 2024–2026 test.</figcaption>
+  <details><summary>Show as a table</summary><div class="scroll"><table id="dumbT"></table></div></details>
+</figure>
+
+<h3>River by river</h3>
+<div class="scroll"><table id="rivers"></table></div>
+<p class="soft">Typical error is the average miss, in centimetres, 24 hours ahead. "Big rises" is the average miss on the river's highest 5% of hours. Kilmore Bridge had only 5 very high events in the test, so its alert figures are rough.</p>
+
+<h3>What helped, and what did not</h3>
+<div class="split">
+<div class="box"><h3>Kept</h3><ul>
+<li>Upstream gauges (Lagan at Newforge: 36% to 41% error removed at 24 h; Moyallan at 6 h: 40% to 60%)</li>
+<li>Met Office and ECMWF rain forecasts averaged</li>
+<li>Averaging the trees with the LSTM (Newforge to 48%; very high rises caught 78% to 84%)</li>
+</ul></div>
+<div class="box"><h3>Dropped</h3><ul>
+<li>Training on deliberately noisy rain to mimic forecast errors</li>
+<li>Extra weight on high levels during training</li>
+<li>Google's reforecasts as an extra hourly input</li>
+</ul><p class="soft" style="margin:0">Each was tested the same honest way and made the 24 h figures worse or no better.</p></div>
+</div>
+
+<h2>Against a benchmark</h2>
+<figure>
+  <h3>Better than Google's reforecasts for the next day, closer at 3 days</h3>
+  <svg id="line" role="img" aria-label="Error removed by days ahead, Riverwatch and Google flood forecasting"></svg>
+  <figcaption>Daily version, median error removed across the rivers compared, 2024–2026. Google's figures are after correcting its level offset at each river.</figcaption>
+  <details><summary>Show as a table</summary><div class="scroll"><table id="lineT"></table></div></details>
+</figure>
+<p>Riverwatch is better at the typical day. Google's global model does better on large misses at 2 to 3 days ahead, which suggests where to improve next. Using Google's forecast as an input to the daily model also helped, so the two can work together.</p>
+
+<h2>Limits, stated plainly</h2>
+<ul>
+<li><strong>Big floods on slow rivers.</strong> On the Upper Bann and the Callan, the average miss on big rises is 43 to 61 cm, and about half of very high rises were not flagged a day ahead. The app marks these rivers "fair for big floods only".</li>
+<li><strong>False alarms.</strong> On most rivers, fewer than half of the very high flags were followed by a real rise. The app words them as "rise possible", not "flooding expected".</li>
+<li><strong>Only as good as the rain forecast.</strong> A storm the forecast misses will surprise it.</li>
+<li><strong>Not a flood warning.</strong> The app says so on every page and gives the Flooding Incident Line number.</li>
+</ul>
+
+<h2>What I would do next</h2>
+<ul>
+<li>A 48-hour outlook for the slow rivers, tested with rain forecast two days ahead.</li>
+<li>Add DfI's own rain gauges, which they have offered to supply.</li>
+<li>Run it every hour automatically once DfI agrees to automatic polling of their viewer.</li>
+<li>More rivers: the same pipeline takes about 3 minutes per river on a laptop.</li>
+</ul>
+
+<h2>Built with</h2>
+<p>Python, pandas, scikit-learn (HistGradientBoosting quantile regression), PyTorch (LSTM, pinball loss), Open-Meteo APIs, a plain HTML and JavaScript app that installs on a phone and works offline, hosted on GitHub Pages.</p>
+
+<footer>
+<p>River level data: contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Benchmark: Google flood forecasting reforecasts (CC BY 4.0). Daily flows: UK National River Flow Archive.</p>
+<p>Riverwatch NI is an experimental outlook, not a flood warning. For flooding, call the Flooding Incident Line on 0300 2000 100.</p>
+</footer>
+</main>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const RIVERS = [
+  // river, first model %, final %, typical cm, big-rise cm, caught %, right %
+  ["Annacloy at Kilmore Bridge", 47, 55, 4.3, 16.8, 93, 32],
+  ["Upper Bann at Bannfield",    44, 53, 5.8, 46.1, 83, 38],
+  ["Upper Bann at Moyallen",     37, 49, 6.4, 43.4, 53, 45],
+  ["Six-Mile Water at Antrim",   40, 49, 4.0, 27.4, 75, 42],
+  ["Callan at Martin's Bridge",  40, 49, 8.6, 61.1, 55, 26],
+  ["Enler at Comber",            42, 49, 2.6, 14.9, 45, 29],
+  ["Lagan at Newforge",          36, 48, 3.5, 16.7, 84, 43],
+  ["Clanrye at Mountmill Bridge",40, 48, 2.1,  8.7, 92, 27],
+  ["Cusher at Gamble's Bridge",  36, 45, 5.1, 26.1, 77, 25]];
+const BENCH = [[1, 42, 8], [2, 38, 26], [3, 32, 29]];   // days ahead, Riverwatch %, Google (offset corrected) %
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const tip = document.getElementById("tip");
+function hover(node, html) {
+  node.addEventListener("pointermove", ev => { tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px"; });
+  node.addEventListener("pointerleave", () => tip.style.opacity = 0);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Dumbbell: one hue, two shades. Drawn at the container's real width so text stays readable on phones:
+// narrow screens put each river's name above its row.
+function dumbbell() {
+  const svg = document.getElementById("dumb"); svg.innerHTML = "";
+  const W = Math.max(300, svg.parentNode.clientWidth - 32), narrow = W < 560;
+  const L = narrow ? 8 : 215, R = W - (narrow ? 44 : 50), top = narrow ? 26 : 20, row = narrow ? 50 : 42;
+  const H = top + row * RIVERS.length + 14;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => L + (v - 30) / (60 - 30) * (R - L);
+  for (let v = 30; v <= 60; v += 10) {
+    el("line", {x1: x(v), x2: x(v), y1: top - 14, y2: top + row * RIVERS.length - 16, stroke: "var(--grid)", "stroke-width": 1}, svg);
+    el("text", {x: x(v), y: top + row * RIVERS.length + 4, "text-anchor": "middle"}, svg).textContent = v + "%";
+  }
+  RIVERS.forEach((r, i) => {
+    const y = top + i * row + (narrow ? 10 : 6);
+    if (narrow) el("text", {x: L, y: y - 13, class: "lbl"}, svg).textContent = r[0];
+    else el("text", {x: L - 14, y: y + 4, "text-anchor": "end", class: "lbl"}, svg).textContent = r[0];
+    el("line", {x1: x(r[1]), x2: x(r[2]), y1: y, y2: y, stroke: "var(--s1soft)", "stroke-width": 2}, svg);
+    el("circle", {cx: x(r[1]), cy: y, r: 6, fill: "var(--s1soft)", stroke: "var(--card)", "stroke-width": 2}, svg);
+    el("circle", {cx: x(r[2]), cy: y, r: 7, fill: "var(--s1)", stroke: "var(--card)", "stroke-width": 2}, svg);
+    el("text", {x: x(r[2]) + 12, y: y + 4, class: "lbl"}, svg).textContent = r[2] + "%";
+    const hit = el("rect", {x: 0, y: y - row / 2, width: W, height: row, class: "hit"}, svg);
+    hover(hit, `<strong>${esc(r[0])}</strong><br>First model ${r[1]}%<br>Final model ${r[2]}% (+${r[2] - r[1]} points)`);
+  });
+}
+dumbbell(); addEventListener("resize", dumbbell);
+(function () {
+  document.getElementById("dumbT").innerHTML = "<thead><tr><th>River</th><th>First model</th><th>Final model</th></tr></thead><tbody>" +
+    RIVERS.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}%</td><td>${r[2]}%</td></tr>`).join("") + "</tbody>";
+  document.getElementById("rivers").innerHTML = "<thead><tr><th>River</th><th>Error removed</th><th>Typical error</th><th>Big rises</th><th>Very high rises flagged</th><th>Flags that were right</th></tr></thead><tbody>" +
+    RIVERS.map(r => `<tr><td>${esc(r[0])}</td><td>${r[2]}%</td><td>${r[3]} cm</td><td>${r[4]} cm</td><td>${r[5]}%</td><td>${r[6]}%</td></tr>`).join("") + "</tbody>";
+})();
+
+// Line: two series, labelled at their ends
+function lineChart() {
+  const svg = document.getElementById("line"); svg.innerHTML = "";
+  const W = Math.max(300, svg.parentNode.clientWidth - 32), L = 44, R = W - 118, T = 16, B = 230;
+  svg.setAttribute("viewBox", `0 0 ${W} 262`);
+  const x = d => L + (d - 1) / 2 * (R - L), y = v => B - v / 50 * (B - T);
+  for (let v = 0; v <= 50; v += 10) {
+    el("line", {x1: L, x2: R, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1}, svg);
+    el("text", {x: L - 10, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v + "%";
+  }
+  BENCH.forEach(b => el("text", {x: x(b[0]), y: B + 24, "text-anchor": b[0] === 1 ? "start" : b[0] === 3 ? "end" : "middle"}, svg).textContent = b[0] + (b[0] === 1 ? " day" : " days"));
+  const series = [["Riverwatch", 1, "var(--s1)"], ["Google", 2, "var(--s2)"]];
+  series.forEach(([name, k, col]) => {
+    el("polyline", {points: BENCH.map(b => `${x(b[0])},${y(b[k])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+    BENCH.forEach(b => el("circle", {cx: x(b[0]), cy: y(b[k]), r: 5, fill: col, stroke: "var(--card)", "stroke-width": 2}, svg));
+    const last = BENCH[BENCH.length - 1];
+    el("text", {x: x(3) + 12, y: y(last[k]) + (k === 1 ? -2 : 12), class: "lbl"}, svg).textContent = `${name} ${last[k]}%`;
+  });
+  BENCH.forEach(b => {
+    const hit = el("rect", {x: x(b[0]) - 40, y: T, width: 80, height: B - T, class: "hit"}, svg);
+    hover(hit, `<strong>${b[0]} ${b[0] === 1 ? "day" : "days"} ahead</strong><br>Riverwatch ${b[1]}%<br>Google ${b[2]}%`);
+  });
+}
+lineChart(); addEventListener("resize", lineChart);
+(function () {
+  document.getElementById("lineT").innerHTML = "<thead><tr><th>Days ahead</th><th>Riverwatch</th><th>Google</th></tr></thead><tbody>" +
+    BENCH.map(b => `<tr><td>${b[0]}</td><td>${b[1]}%</td><td>${b[2]}%</td></tr>`).join("") + "</tbody>";
+})();
+</script>
+</body>
+</html>
