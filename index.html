@@ -101,6 +101,16 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 .sc li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sc li:last-child,.mk li:last-child{border-bottom:0}
 .sc .v{font-weight:600}.sc .ok{color:var(--calm)}.sc .no{color:var(--high)}
+.pf{list-style:none;margin:12px 0 0;padding:0}
+.pf li{margin:10px 0;font-size:15px}
+.pf .lab{display:flex;justify-content:space-between;gap:10px}
+.pf .bar{height:10px;border-radius:5px;background:var(--wash);margin-top:4px;overflow:hidden}
+.pf .bar i{display:block;height:100%;border-radius:5px;background:var(--soft)}
+.pf .now .bar i{background:var(--water)}.pf .tom .bar i{background:var(--watch)}
+.welcome{border-radius:16px;padding:18px;margin:0 0 18px;background:var(--band);color:#eaf4f7}
+.welcome h2{font-size:20px;margin-bottom:8px;color:#fff}
+.welcome ol{margin:0 0 14px;padding-left:22px}.welcome li{margin:5px 0}
+.welcome .btn{background:#eaf4f7;color:#0b3c4d;border-color:#eaf4f7}
 .mapbox{height:min(70vh,580px);min-height:340px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--wash)}
 .leaflet-popup-content a{color:#1b64be;font-weight:600}
 </style>
@@ -193,6 +203,8 @@ const META = {
   Shanes_Viaduct:{town:"Randalstown",lat:54.7426,lon:-6.3147}
 };
 const meta = r => META[r.station] || {};
+// Highest daily peaks in the downloaded DfI record for each gauge (at least 10 days apart): [first year, [[date, metres], ...]]
+const PAST = {"Antrim":[2017,[["2026-01-27",3.98],["2023-11-01",3.5],["2024-11-23",3.24]]],"Ballee":[2020,[["2026-01-27",3.25],["2024-11-23",2.95],["2023-10-20",2.8]]],"Bannfield":[2020,[["2023-10-31",3.97],["2026-01-27",3.86],["2025-10-19",3.5]]],"Camowen_Terrace":[2018,[["2020-02-09",2.56],["2024-11-23",2.48],["2025-10-03",2.32]]],"Campsie_Bridge":[2017,[["2020-02-09",4.46],["2024-11-23",4.05],["2023-07-23",3.7]]],"Castlederg":[2016,[["2022-02-20",3.57],["2019-08-31",3.2],["2024-11-23",3.17]]],"Comber":[2019,[["2023-11-01",1.64],["2023-12-27",1.54],["2026-01-27",1.49]]],"Crosh":[2018,[["2022-02-20",3.98],["2025-10-02",3.89],["2022-11-21",3.82]]],"Drumnabuoy_House":[2018,[["2022-02-20",5.36],["2024-11-23",5.07],["2020-02-09",4.85]]],"Dunminning":[2016,[["2024-11-24",2.61],["2019-11-12",2.43]]],"Gambles_Bridge":[2019,[["2026-01-27",3.85],["2023-10-31",3.8],["2024-11-23",3.54]]],"Kilmore_Bridge":[2019,[["2023-11-01",3.15],["2023-12-08",2.78],["2021-02-04",2.65]]],"Martins_Bridge":[2020,[["2023-10-31",4.01],["2026-01-28",4.01],["2024-11-23",3.96]]],"Maydown_Bridge":[2019,[["2025-10-05",3.87],["2022-02-22",3.84],["2023-11-01",3.78]]],"Mountmill_Bridge":[2019,[["2023-10-31",2.85],["2026-01-27",2.52],["2022-02-21",2.03]]],"Moyallan":[2019,[["2023-11-01",4.29],["2026-01-28",4.22],["2021-12-26",3.41]]],"Moyola_New_Bridge":[2016,[["2018-12-16",2.55],["2022-02-20",2.5],["2017-08-23",2.45]]],"Newforge":[2016,[["2023-11-01",4.05],["2026-01-27",3.79],["2024-11-23",2.86]]],"Shanes_Viaduct":[2019,[["2026-01-27",3.61],["2024-11-23",3.51],["2020-02-09",3.3]]]};
 // Favourites and personal marks stay on this device only (browser storage); nothing is sent anywhere.
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let favs = store.get("rw-favs", []), marks = store.get("rw-marks", {});
@@ -250,6 +262,9 @@ function rivers() {
   const heads = DATA.flatMap(headsUp);
   return `<div class="lead"><h1>Rivers</h1><p>Latest reading ${esc(hhmm(when))} ${esc(dayLabel(when))}. Outlook for the next 24 hours.</p></div>
   ${heads.length ? `<div class="heads" role="status"><h2>Heads-up on your marks</h2><ul>${heads.map(h => `<li${h.hi ? ' class="hi"' : ""}>${esc(h.text)}</li>`).join("")}</ul></div>` : ""}
+  ${!favs.length && !store.get("rw-welcomed", false) ? `<div class="welcome"><h2>Welcome to Riverwatch NI</h2>
+    <ol><li><b>Find your river</b> by name or town, and tap its star.</li><li><b>Add your own mark</b> on its page, such as the level where your path floods.</li><li><b>Check back</b>: the app tells you when the outlook reaches your mark.</li></ol>
+    <p style="margin:0 0 14px">It is an experimental outlook, not a flood warning, and it shows how right it has been.</p><button class="btn" data-welcome>Got it</button></div>` : ""}
   <label class="find"><span>Find a river or town</span><input id="q" type="search" placeholder="Lagan, Omagh, Strabane" autocomplete="off"></label>
   <div id="list">${listHtml("")}</div>`;
 }
@@ -327,6 +342,13 @@ function river(r) {
     <div class="panel"><h3>How recent outlooks did</h3>
       ${sc.length ? `<p>Each line is a day-ahead outlook this app issued, and what the river then did.</p><ul class="sc">${sc.map(e => { const ok = e.actual >= e.low && e.actual <= e.high; return `<li>${esc(stamp(e.target_uk))}: said ${esc(m2(e.low))} to ${esc(m2(e.high))} m, likely ${esc(m2(e.mid))}. It was <b>${esc(m2(e.actual))} m</b>. <span class="v ${ok ? "ok" : "no"}">${ok ? "Inside the range" : e.actual > e.high ? "Higher than the range" : "Lower than the range"}</span></li>`; }).join("")}</ul>` : `<p>No day-ahead outlook for this river has reached its target hour yet. Results appear here as they come in.</p>`}
     </div></div>
+  ${(() => { const pf = PAST[r.station]; if (!pf || !pf[1].length) return ""; const d = day(r), top = Math.max(pf[1][0][1], d.high, r.level_m);
+    const row = (cls, lab, v) => `<li class="${cls}"><div class="lab"><span>${lab}</span><b>${esc(m2(v))} m</b></div><div class="bar"><i style="width:${Math.max(2, Math.min(100, v / top * 100)).toFixed(1)}%"></i></div></li>`;
+    const gap = pf[1][0][1] - d.high;
+    return `<div class="panel" style="margin-top:14px"><h3>Past high water here</h3>
+      <p>The highest levels at this gauge since ${pf[0]}, beside today. ${gap > 0 ? `Even the top of tomorrow's range is ${esc(m2(gap))} m below the highest.` : `The top of tomorrow's range reaches the highest level on this record.`}</p>
+      <ul class="pf">${row("now", "Now", r.level_m)}${row("tom", `Top of the range by ${esc(hhmm(d.uk_time))} ${esc(dayLabel(d.uk_time))}`, d.high)}${pf[1].map(([dt, v]) => row("", esc(new Date(dt + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})), v)).join("")}</ul>
+      <p>From provisional DfI readings; the record is short, so bigger floods may have happened before ${pf[0]}.</p></div>`; })()}
   <p class="note"><a href="#reliable">How reliable is this?</a> · Upstream gauges used: ${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ") : "none on this river")}</p>`;
 }
 
@@ -414,6 +436,7 @@ function route(keep) {
 }
 view.addEventListener("click", ev => {
   const fav = ev.target.closest("[data-fav]"), rm = ev.target.closest("[data-rm]"), sh = ev.target.closest("[data-share]");
+  if (ev.target.closest("[data-welcome]")) { store.set("rw-welcomed", true); route(true); return; }
   if (fav) { const st = fav.dataset.fav; favs = favs.includes(st) ? favs.filter(x => x !== st) : [...favs, st]; store.set("rw-favs", favs); route(true); }
   else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); }
   else if (sh) { const r = DATA.find(x => x.station === sh.dataset.share), d = day(r); navigator.share({title: `${name(r)} · Riverwatch NI`, text: `${name(r)}: ${m2(r.level_m)} m at ${hhmm(r.reading_uk_time)}. Likely ${m2(d.mid)} m by ${hhmm(d.uk_time)} ${dayLabel(d.uk_time)} (range ${m2(d.low)} to ${m2(d.high)} m). Experimental outlook, not a flood warning.`, url: location.href}).catch(() => {}); }
