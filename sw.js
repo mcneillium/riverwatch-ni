@@ -1,7 +1,7 @@
 // Riverwatch NI offline support. The page and icons come from the cache first; data.js (the
 // readings and outlooks) comes from the network first, so the newest outlook shows when online and
 // the last one shows offline. The app's own stale banner says how old it is.
-const CACHE = "riverwatch-v1";
+const CACHE = "riverwatch-v2";
 const SHELL = ["./", "./index.html", "./data.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 

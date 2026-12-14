@@ -18,7 +18,7 @@
    COLOUR deep river teal band, white ground, water blue, amber for a watch, red for high
    TYPE Space Grotesk for names and levels, Inter for text
    LAYOUT laptop: header band, river cards in two columns; phone: one column, chart first under the title */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f);--mine:light-dark(#6b3fa0,#c7a6f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -36,7 +36,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand b{font:700 20px "Space Grotesk",sans-serif;letter-spacing:-.01em}
 nav{display:flex;gap:4px}
-nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;white-space:nowrap;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:#eaf4f7;color:var(--band)}
 nav a:focus-visible,.card:focus-visible,.back:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
 .stale{background:var(--watchbg);color:var(--watch);font-weight:600;font-size:14px;padding:10px max(16px,4vw);text-align:center}
@@ -44,7 +44,7 @@ nav a:focus-visible,.card:focus-visible,.back:focus-visible{outline:3px solid #f
 <header>
 <div class="wrap">
 <a class="brand" href="#rivers"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="12" y="2" width="6" height="26" rx="1.5" fill="#eaf4f7"/><path d="M12 7h3M12 12h4M12 17h3M12 22h4" stroke="#0b3c4d" stroke-width="1.6"/><path d="M1 20c4-3 8 3 14 0s10 3 14 0v10H1z" fill="#5aa9de"/></svg><b>Riverwatch NI</b></a>
-<nav aria-label="Main"><a href="#rivers" id="nav-rivers">My rivers</a><a href="#reliable" id="nav-reliable">How reliable</a></nav>
+<nav aria-label="Main"><a href="#rivers" id="nav-rivers">Rivers</a><a href="#map" id="nav-map">Map</a><a href="#reliable" id="nav-reliable">How reliable</a></nav>
 </div>
 </header>
 <div id="stale" class="stale" hidden></div>
@@ -69,6 +69,40 @@ main.wrap{padding-top:28px;padding-bottom:40px}
 .staff{height:150px}
 .staff svg{width:64px;height:150px;display:block}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
+.cw{position:relative}
+.cw .card .row{padding-right:34px}
+.star{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;color:var(--soft);border-radius:50%}
+.star[aria-pressed=true]{color:var(--watch)}
+.star:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
+.find{display:block;margin:0 0 18px}
+.find span{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:6px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;max-width:100%}
+.find input{width:min(100%,420px)}
+.sec{font:600 14px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:22px 0 10px}
+.hint{font-size:14px;color:var(--soft);margin:-4px 0 12px}
+.heads{border-radius:16px;padding:14px 18px;margin:0 0 18px;background:var(--watchbg);color:var(--ink)}
+.heads h2{font-size:18px;margin-bottom:6px}
+.heads ul{margin:0;padding-left:20px}
+.heads li{margin:4px 0}
+.heads li.hi{font-weight:600}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--band);color:#eaf4f7;border-color:var(--band)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.panel h3{font-size:19px;margin-bottom:6px}
+.panel p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.mk{list-style:none;margin:10px 0;padding:0}
+.mk li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mk i{display:inline-block;width:16px;border-top:3px dashed var(--mine);margin-right:8px;vertical-align:middle}
+.addmark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.addmark label{font-size:13px;font-weight:600;color:var(--soft);display:grid;gap:4px}
+.addmark .wide{grid-column:1/-1}
+.sc{list-style:none;margin:10px 0 0;padding:0}
+.sc li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sc li:last-child,.mk li:last-child{border-bottom:0}
+.sc .v{font-weight:600}.sc .ok{color:var(--calm)}.sc .no{color:var(--high)}
+.mapbox{height:min(70vh,580px);min-height:340px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--wash)}
+.leaflet-popup-content a{color:#1b64be;font-weight:600}
 </style>
 <main class="wrap" id="view" aria-live="polite"></main>
 
@@ -149,6 +183,33 @@ const STATUS = {
   "steady": ["Steady", "s-calm"], "falling": ["Falling", "s-calm"], "rising": ["Rising", "s-calm"],
   "rise possible": ["Rise possible", "s-watch"], "high": ["High", "s-high"], "very high": ["Very high", "s-high"]
 };
+const META = {
+  Antrim:{town:"Antrim",lat:54.715,lon:-6.2236}, Ballee:{town:"Ballymena",lat:54.8492,lon:-6.2914}, Bannfield:{town:"Rathfriland",lat:54.2406,lon:-6.1082},
+  Camowen_Terrace:{town:"Omagh",lat:54.6037,lon:-7.2878}, Campsie_Bridge:{town:"Omagh",lat:54.5962,lon:-7.29}, Castlederg:{town:"Castlederg",lat:54.7055,lon:-7.5894},
+  Comber:{town:"Comber",lat:54.5546,lon:-5.7453}, Crosh:{town:"Newtownstewart",lat:54.7261,lon:-7.3513}, Drumnabuoy_House:{town:"Strabane",lat:54.81,lon:-7.4593},
+  Dunminning:{town:"Cullybackey",lat:54.9354,lon:-6.3616}, Gambles_Bridge:{town:"Tandragee",lat:54.3605,lon:-6.3891}, Kilmore_Bridge:{town:"Crossgar",lat:54.3853,lon:-5.7711},
+  Martins_Bridge:{town:"Armagh",lat:54.4126,lon:-6.6268}, Maydown_Bridge:{town:"Benburb",lat:54.4095,lon:-6.7387}, Mountmill_Bridge:{town:"Newry",lat:54.2167,lon:-6.337},
+  Moyallan:{town:"Portadown",lat:54.392,lon:-6.3919}, Moyola_New_Bridge:{town:"Castledawson",lat:54.7537,lon:-6.5154}, Newforge:{town:"Belfast",lat:54.5546,lon:-5.9464},
+  Shanes_Viaduct:{town:"Randalstown",lat:54.7426,lon:-6.3147}
+};
+const meta = r => META[r.station] || {};
+// Favourites and personal marks stay on this device only (browser storage); nothing is sent anywhere.
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let favs = store.get("rw-favs", []), marks = store.get("rw-marks", {});
+const isFav = r => favs.includes(r.station);
+const myMarks = r => Array.isArray(marks[r.station]) ? marks[r.station] : [];
+const stamp = s => `${local(s).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})} ${hhmm(s)}`;
+function headsUp(r) {
+  return myMarks(r).map(mk => {
+    const up = mk.dir !== "down", q = `"${mk.label}" (${m2(mk.level)} m)`;
+    if (up ? r.level_m >= mk.level : r.level_m <= mk.level) return {hi: true, text: `${name(r)} is ${up ? "above" : "below"} your mark ${q} now.`};
+    const likely = r.outlook.find(o => up ? o.mid >= mk.level : o.mid <= mk.level);
+    if (likely) return {hi: true, text: `${name(r)} is likely to ${up ? "rise" : "fall"} to ${q} by ${hhmm(likely.uk_time)} ${dayLabel(likely.uk_time)}.`};
+    const poss = r.outlook.find(o => up ? o.high >= mk.level : o.low <= mk.level);
+    if (poss) return {hi: false, text: `${name(r)} could ${up ? "rise" : "fall"} to ${q} by ${hhmm(poss.uk_time)} ${dayLabel(poss.uk_time)} (${up ? "upper" : "lower"} end of the range).`};
+    return null;
+  }).filter(Boolean);
+}
 const chip = r => { const [t, c] = STATUS[r.status] || [r.status, "s-calm"]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const day = r => r.outlook.find(o => o.hours_ahead === 24) || r.outlook[r.outlook.length - 1];
 
@@ -164,18 +225,64 @@ function staff(r) {
   </svg>`;
 }
 
+const card = r => { const d = day(r), f = isFav(r), t = meta(r).town; return `
+  <div class="cw"><a class="card" href="#river-${esc(slug(r))}">
+      <div class="staff">${staff(r)}</div>
+      <div><div class="row"><h2>${esc(name(r))}</h2>${chip(r)}</div>
+        <div class="river">${t ? `Near ${esc(t)} · ` : ""}high mark ${esc(m2(r.high_mark_m))} m</div>
+        <div class="big">${esc(m2(r.level_m))}<small> m</small></div>
+        <div class="next">By ${esc(hhmm(d.uk_time))} ${esc(dayLabel(d.uk_time))}: likely <b>${esc(m2(d.mid))} m</b>, range ${esc(m2(d.low))} to ${esc(m2(d.high))} m</div>
+      </div></a>
+    <button class="star" data-fav="${esc(r.station)}" aria-pressed="${f}" aria-label="${f ? "Remove" : "Add"} ${esc(name(r))} ${f ? "from" : "to"} my rivers">${f ? "★" : "☆"}</button></div>`; };
+
+function listHtml(q) {
+  q = (q || "").trim().toLowerCase();
+  const hit = r => !q || `${name(r)} ${meta(r).town || ""} ${r.station.replace(/_/g, " ")}`.toLowerCase().includes(q);
+  const mine = DATA.filter(r => isFav(r) && hit(r)), rest = DATA.filter(r => !isFav(r) && hit(r));
+  if (!mine.length && !rest.length) return `<div class="empty">No river or town matches "${esc(q)}".</div>`;
+  return (mine.length ? `<h2 class="sec">My rivers</h2><div class="grid">${mine.map(card).join("")}</div>` : "")
+    + (rest.length ? `<h2 class="sec">${mine.length ? "Other rivers" : "All rivers"}</h2>${favs.length ? "" : `<p class="hint">Tap the star on a river to keep it at the top.</p>`}<div class="grid">${rest.map(card).join("")}</div>` : "");
+}
+
 function rivers() {
   if (!DATA.length) return `<div class="empty">No outlooks yet. Run <code>python outlook.py now Newforge Kilmore_Bridge</code> to fill this page.</div>`;
   const when = DATA.map(r => r.reading_uk_time).sort().pop();
-  return `<div class="lead"><h1>My rivers</h1><p>Latest reading ${esc(hhmm(when))} ${esc(dayLabel(when))}. Outlook for the next 24 hours.</p></div>
-  <div class="grid">${DATA.map(r => { const d = day(r); return `
-    <a class="card" href="#river-${esc(slug(r))}">
-      <div class="staff">${staff(r)}</div>
-      <div><div class="row"><h2>${esc(name(r))}</h2>${chip(r)}</div>
-        <div class="river">DfI gauge ${esc(r.station.replace(/_/g, " "))} · high mark ${esc(m2(r.high_mark_m))} m</div>
-        <div class="big">${esc(m2(r.level_m))}<small> m</small></div>
-        <div class="next">By ${esc(hhmm(d.uk_time))} ${esc(dayLabel(d.uk_time))}: likely <b>${esc(m2(d.mid))} m</b>, range ${esc(m2(d.low))} to ${esc(m2(d.high))} m</div>
-      </div></a>`; }).join("")}</div>`;
+  const heads = DATA.flatMap(headsUp);
+  return `<div class="lead"><h1>Rivers</h1><p>Latest reading ${esc(hhmm(when))} ${esc(dayLabel(when))}. Outlook for the next 24 hours.</p></div>
+  ${heads.length ? `<div class="heads" role="status"><h2>Heads-up on your marks</h2><ul>${heads.map(h => `<li${h.hi ? ' class="hi"' : ""}>${esc(h.text)}</li>`).join("")}</ul></div>` : ""}
+  <label class="find"><span>Find a river or town</span><input id="q" type="search" placeholder="Lagan, Omagh, Strabane" autocomplete="off"></label>
+  <div id="list">${listHtml("")}</div>`;
+}
+
+function mapView() {
+  return `<div class="lead"><h1>Map</h1><p>Each dot is a DfI gauge with an outlook. Tap one for its level.</p></div>
+  <div id="map" class="mapbox"></div>
+  <div class="key"><span><i style="background:#1f6fa8"></i>Steady, rising or falling</span><span><i style="background:#d98200"></i>Rise possible</span><span><i style="background:#b42318"></i>High or very high</span></div>`;
+}
+let leafletP;
+function loadLeaflet() {
+  return leafletP ||= new Promise((res, rej) => {
+    const base = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+    const c = document.createElement("link"); c.rel = "stylesheet"; c.href = base + "leaflet.min.css"; document.head.appendChild(c);
+    const j = document.createElement("script"); j.src = base + "leaflet.min.js"; j.onload = res; j.onerror = () => { leafletP = null; rej(); }; document.head.appendChild(j);
+  });
+}
+function initMap() {
+  const el = document.getElementById("map");
+  if (!el) return;
+  const fail = () => { if (document.body.contains(el)) el.outerHTML = `<div class="empty">The map needs an internet connection. The <a href="#rivers">river list</a> still works offline.</div>`; };
+  loadLeaflet().then(() => {
+    if (!document.body.contains(el)) return;
+    const map = L.map(el, {scrollWheelZoom: false}), pts = [];
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 15, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+    DATA.forEach(r => { const m = meta(r); if (!m.lat) return;
+      const [txt, cls] = STATUS[r.status] || [r.status, "s-calm"], col = cls === "s-high" ? "#b42318" : cls === "s-watch" ? "#d98200" : "#1f6fa8";
+      L.circleMarker([m.lat, m.lon], {radius: isFav(r) ? 12 : 9, color: "#fff", weight: 2.5, fillColor: col, fillOpacity: 1}).addTo(map)
+        .bindTooltip(`${name(r)}: ${m2(r.level_m)} m, ${txt.toLowerCase()}`)
+        .bindPopup(`<b>${esc(name(r))}</b><br>${esc(m2(r.level_m))} m · ${esc(txt)}<br><a href="#river-${esc(slug(r))}">Open the outlook</a>`);
+      pts.push([m.lat, m.lon]); });
+    if (pts.length) map.fitBounds(pts, {padding: [30, 30]}); else map.setView([54.6, -6.7], 8);
+  }).catch(fail);
 }
 
 function why(r) {
@@ -190,11 +297,14 @@ function why(r) {
 function river(r) {
   const [cls, title, text] = why(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
   const tiles = r.outlook.filter(o => o.hours_ahead > 1).map(o => `<div class="tile${o.high >= r.high_mark_m ? " warn" : ""}"><div class="h">+${o.hours_ahead} h · ${esc(hhmm(o.uk_time))}</div><div class="m">${esc(m2(o.mid))} m</div><div class="r">${esc(m2(o.low))} to ${esc(m2(o.high))}</div></div>`).join("");
-  return `<a class="back" href="#rivers">Back to my rivers</a>
+  const f = isFav(r), mine = myMarks(r), heads = headsUp(r), sc = (r.scorecard || []).slice().reverse();
+  return `<a class="back" href="#rivers">Back to rivers</a>
   <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
     <div class="row" style="gap:14px">${chip(r)}<span class="big">${esc(m2(r.level_m))}<small> m</small></span></div></div>
+  <div class="acts"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share ? `<button class="btn" data-share="${esc(r.station)}">Share</button>` : ""}</div>
+  ${heads.length ? `<div class="heads" role="status"><h2>Heads-up on your marks</h2><ul>${heads.map(h => `<li${h.hi ? ' class="hi"' : ""}>${esc(h.text)}</li>`).join("")}</ul></div>` : ""}
   <div class="fig" id="chart" data-st="${esc(slug(r))}"><svg aria-hidden="true"></svg></div>
-  <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span></div>
+  <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
   <div class="tiles">${tiles}</div>
   <div class="two"><div class="box ${cls}"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>
     <div class="facts">
@@ -204,12 +314,35 @@ function river(r) {
       <div><span>Highest since records here began</span><b>${esc(m2(r.record_max_m))} m</b></div>
       ${a24 ? `<div><span>Typical error a day ahead, in testing</span><b>${esc(a24.typical_error_cm)} cm</b></div>` : ""}
     </div></div>
+  <div class="two">
+    <div class="panel"><h3>My marks on this river</h3>
+      <p>Add a level that matters to you: the path floods, the field gate, too low to paddle. The app tells you when the outlook reaches it. Marks stay on this phone.</p>
+      ${mine.length ? `<ul class="mk">${mine.map((mk, i) => `<li><span><i></i>${esc(mk.label)}: ${mk.dir === "down" ? "falls" : "rises"} to <b>${esc(m2(mk.level))} m</b></span><button class="btn" data-rm="${i}" data-st="${esc(r.station)}" aria-label="Remove mark ${esc(mk.label)}">Remove</button></li>`).join("")}</ul>` : ""}
+      <form class="addmark" data-st="${esc(r.station)}">
+        <label class="wide">Name<input name="label" required maxlength="30" placeholder="Towpath floods"></label>
+        <label>Tell me when it<select name="dir"><option value="up">rises to</option><option value="down">falls to</option></select></label>
+        <label>Level (m)<input name="level" required type="number" step="0.01" min="0" max="15" inputmode="decimal" placeholder="${esc(m2(r.high_mark_m))}"></label>
+        <div class="wide"><button class="btn pri" type="submit">Add mark</button></div>
+      </form></div>
+    <div class="panel"><h3>How recent outlooks did</h3>
+      ${sc.length ? `<p>Each line is a day-ahead outlook this app issued, and what the river then did.</p><ul class="sc">${sc.map(e => { const ok = e.actual >= e.low && e.actual <= e.high; return `<li>${esc(stamp(e.target_uk))}: said ${esc(m2(e.low))} to ${esc(m2(e.high))} m, likely ${esc(m2(e.mid))}. It was <b>${esc(m2(e.actual))} m</b>. <span class="v ${ok ? "ok" : "no"}">${ok ? "Inside the range" : e.actual > e.high ? "Higher than the range" : "Lower than the range"}</span></li>`; }).join("")}</ul>` : `<p>No day-ahead outlook for this river has reached its target hour yet. Results appear here as they come in.</p>`}
+    </div></div>
   <p class="note"><a href="#reliable">How reliable is this?</a> · Upstream gauges used: ${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ") : "none on this river")}</p>`;
 }
 
 function reliable() {
   return `<div class="rel"><h1>How reliable is this?</h1>
   <p class="intro">Each river's model was trained on readings before 10 January 2024 and then tested on every hour from then to December 2026, fed the rain forecast that was issued the day before. That is the same position the app is in now, so these figures are what to expect.</p>
+  ${(() => { const all = DATA.flatMap(r => r.scorecard || []); if (!all.length) return "";
+    const ins = all.filter(e => e.actual >= e.low && e.actual <= e.high).length, mae = k => (all.reduce((t, e) => t + Math.abs(e[k] - e.actual), 0) / all.length * 100).toFixed(1);
+    const first = all.map(e => e.issued_uk).sort()[0];
+    return `<section class="rv"><h2>Live record so far</h2>
+    <div class="stats">
+      <div class="stat"><div class="n">${ins} of ${all.length}</div><div class="t">day-ahead ranges held the real level (the aim is about 8 in 10)</div></div>
+      <div class="stat"><div class="n">${mae("mid")} cm</div><div class="t">typical miss of the most likely level</div></div>
+      <div class="stat"><div class="n">${mae("level_at_issue")} cm</div><div class="t">typical miss if we had assumed no change</div></div>
+    </div>
+    <p class="note">Counted from real outlooks issued since ${esc(stamp(first))}, good or bad. This is a small sample so far; the long test below is the better guide. Each river's page lists its own results.</p></section>`; })()}
   ${DATA.filter(r => r.accuracy).map(r => { const a = r.accuracy, h24 = a.by_horizon.find(h => h.hours_ahead === 24);
     return `<section class="rv"><h2>${esc(name(r))}</h2>
     <div class="stats">
@@ -255,6 +388,7 @@ function chart() {
   const mid = fut.map(o => `${x(o.hours_ahead)},${y(o.mid)}`).join(" ");
   const markTxt = showMark ? `<line x1="${L}" x2="${W - R}" y1="${y(r.high_mark_m)}" y2="${y(r.high_mark_m)}" stroke="var(--watch)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L + 6}" y="${y(r.high_mark_m) - 6}">High mark</text>`
     : `<text x="${W - R}" y="${T + 12}" text-anchor="end">High mark ${m2(r.high_mark_m)} m is ${m2(r.high_mark_m - r.level_m)} m above now, off this scale</text>`;
+  myMarks(r).filter(mk => mk.level > lo && mk.level < hi).forEach(mk => g += `<line x1="${L}" x2="${W - R}" y1="${y(mk.level)}" y2="${y(mk.level)}" stroke="var(--mine)" stroke-width="2" stroke-dasharray="3 5"/><text x="${W - R - 4}" y="${y(mk.level) + (mk.dir === "down" ? 15 : -6)}" text-anchor="end">${esc(mk.label)}</text>`);
   s.innerHTML = g + `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="2 4"/>`
     + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + markTxt
     + `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`
@@ -264,19 +398,34 @@ function chart() {
 
 const view = document.getElementById("view");
 const chartObs = new ResizeObserver(chart);
-function route() {
-  const h = location.hash.slice(1) || "rivers";
+function route(keep) {
+  const h = location.hash.slice(1) || "rivers", top = window.scrollY;
   const r = h.startsWith("river-") ? DATA.find(x => "river-" + slug(x) === h) : null;
-  view.innerHTML = h === "reliable" ? reliable() : r ? river(r) : rivers();
-  document.getElementById("nav-rivers").toggleAttribute("aria-current", h !== "reliable");
-  document.getElementById("nav-reliable").toggleAttribute("aria-current", h === "reliable");
-  document.querySelectorAll("nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
-  document.title = r ? `${name(r)} · Riverwatch NI` : "Riverwatch NI";
+  const q = document.getElementById("q"), qv = keep && q ? q.value : "";
+  view.innerHTML = h === "reliable" ? reliable() : h === "map" ? mapView() : r ? river(r) : rivers();
+  [["nav-rivers", h !== "reliable" && h !== "map"], ["nav-map", h === "map"], ["nav-reliable", h === "reliable"]].forEach(([id, on]) => { const a = document.getElementById(id); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : "Riverwatch NI";
   const c = document.getElementById("chart");
   if (c) { chartObs.disconnect(); chartObs.observe(c); chart(); }
-  window.scrollTo(0, 0);
+  const nq = document.getElementById("q");
+  if (nq) { if (qv) { nq.value = qv; document.getElementById("list").innerHTML = listHtml(qv); } nq.addEventListener("input", () => document.getElementById("list").innerHTML = listHtml(nq.value)); }
+  if (h === "map") initMap();
+  window.scrollTo(0, keep ? top : 0);
 }
-window.addEventListener("hashchange", route);
+view.addEventListener("click", ev => {
+  const fav = ev.target.closest("[data-fav]"), rm = ev.target.closest("[data-rm]"), sh = ev.target.closest("[data-share]");
+  if (fav) { const st = fav.dataset.fav; favs = favs.includes(st) ? favs.filter(x => x !== st) : [...favs, st]; store.set("rw-favs", favs); route(true); }
+  else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); }
+  else if (sh) { const r = DATA.find(x => x.station === sh.dataset.share), d = day(r); navigator.share({title: `${name(r)} · Riverwatch NI`, text: `${name(r)}: ${m2(r.level_m)} m at ${hhmm(r.reading_uk_time)}. Likely ${m2(d.mid)} m by ${hhmm(d.uk_time)} ${dayLabel(d.uk_time)} (range ${m2(d.low)} to ${m2(d.high)} m). Experimental outlook, not a flood warning.`, url: location.href}).catch(() => {}); }
+});
+view.addEventListener("submit", ev => {
+  const f = ev.target.closest("form.addmark"); if (!f) return;
+  ev.preventDefault();
+  const label = f.label.value.trim(), level = Number(f.level.value);
+  if (!label || !(level >= 0)) return;
+  const st = f.dataset.st; marks[st] = [...myMarks({station: st}), {label, level, dir: f.dir.value}].slice(0, 6); store.set("rw-marks", marks); route(true);
+});
+window.addEventListener("hashchange", () => route());
 route();
 
 const newest = DATA.map(r => r.issued_utc).sort().pop();
