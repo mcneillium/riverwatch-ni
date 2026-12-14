@@ -39,12 +39,21 @@ nav{display:flex;gap:4px}
 nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;white-space:nowrap;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:#eaf4f7;color:var(--band)}
 nav a:focus-visible,.card:focus-visible,.back:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:none}
+@media (max-width:719px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  header .wrap{padding-top:12px;padding-bottom:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:var(--band);color:#eaf4f7;justify-content:space-around;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}
+  nav svg{display:block}
+  nav a{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;border-radius:14px;min-height:54px;justify-content:center;opacity:.78}
+  nav a[aria-current=page]{background:rgba(234,244,247,.16);color:#fff;opacity:1}
+}
 .stale{background:var(--watchbg);color:var(--watch);font-weight:600;font-size:14px;padding:10px max(16px,4vw);text-align:center}
 </style>
 <header>
 <div class="wrap">
 <a class="brand" href="#rivers"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="12" y="2" width="6" height="26" rx="1.5" fill="#eaf4f7"/><path d="M12 7h3M12 12h4M12 17h3M12 22h4" stroke="#0b3c4d" stroke-width="1.6"/><path d="M1 20c4-3 8 3 14 0s10 3 14 0v10H1z" fill="#5aa9de"/></svg><b>Riverwatch NI</b></a>
-<nav aria-label="Main"><a href="#rivers" id="nav-rivers">Rivers</a><a href="#map" id="nav-map">Map</a><a href="#reliable" id="nav-reliable">How reliable</a></nav>
+<nav aria-label="Main"><a href="#rivers" id="nav-rivers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 14c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 20c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5"/></svg>Rivers</a><a href="#map" id="nav-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Map</a><a href="#reliable" id="nav-reliable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>How reliable</span></a></nav>
 </div>
 </header>
 <div id="stale" class="stale" hidden></div>
@@ -68,6 +77,32 @@ main.wrap{padding-top:28px;padding-bottom:40px}
 .next b{color:var(--ink);font-weight:600;white-space:nowrap}
 .staff{height:150px}
 .staff svg{width:64px;height:150px;display:block}
+.pills{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,4vw)) 16px;padding:2px max(16px,4vw);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.pill b{font:600 14px "Space Grotesk",sans-serif;color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#eaf4f7}
+.pill[aria-pressed=true] b{color:#b9d6df}
+.pill.hot:not([aria-pressed=true]){border-color:var(--high);color:var(--high)}.pill.hot:not([aria-pressed=true]) b{color:var(--high)}
+.pill:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
+.trend{font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+.trend.up{color:var(--watch)}.trend.down{color:var(--calm)}
+.lvl{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.spark{grid-column:1/-1;height:40px;margin-top:-4px}
+.spark svg{width:100%;height:40px;display:block;overflow:visible}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 14px;overflow:hidden}
+.trio div{padding:14px 12px}
+.trio div+div{border-left:1px solid var(--line)}
+.trio span{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+.trio b{font:600 clamp(19px,5.4vw,26px) "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.trio small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.trio .t-high b{color:var(--high)}.trio .t-watch b{color:var(--watch)}
+.room{margin:0 0 16px}
+.room .track{position:relative;height:12px;border-radius:6px;background:var(--wash);overflow:visible}
+.room .fill{height:100%;border-radius:6px;background:var(--water)}
+.room .tick{position:absolute;top:-4px;width:3px;height:20px;border-radius:2px}
+.room p{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.room p b{color:var(--ink)}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
 .cw{position:relative}
 .cw .card .row{padding-right:34px}
@@ -222,6 +257,27 @@ function headsUp(r) {
     return null;
   }).filter(Boolean);
 }
+function trend(r) {
+  const h = r.last_48h || [], i = h.length - 1 - (h.length && h[h.length - 1].uk_time === r.reading_uk_time ? 3 : 2);
+  if (i < 0 || h[i].level_m == null) return {cls: "", arrow: "→", word: "Steady", text: "Steady"};
+  const cm = Math.round((r.level_m - h[i].level_m) * 100);
+  if (Math.abs(cm) < 2) return {cls: "", arrow: "→", word: "Steady", text: "Steady over 3 h"};
+  return cm > 0 ? {cls: "up", arrow: "↑", word: "Rising", text: `Up ${cm} cm in 3 h`} : {cls: "down", arrow: "↓", word: "Falling", text: `Down ${-cm} cm in 3 h`};
+}
+function spark(r) {
+  const h = (r.last_48h || []).filter(p => p.level_m != null); if (h.length < 4) return "";
+  const out = r.outlook, vals = [...h.map(p => p.level_m), ...out.map(o => o.mid), r.level_m];
+  let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 0.1) { const m = (hi + lo) / 2; lo = m - 0.05; hi = m + 0.05; }
+  const W = 300, H = 40, n = h.length, x = t => (t / (n - 1 + 24)) * W, y = v => 4 + (1 - (v - lo) / (hi - lo)) * (H - 8);
+  const past = h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.level_m).toFixed(1)}`).join("");
+  const fut = `M${x(n - 1).toFixed(1)} ${y(r.level_m).toFixed(1)}` + out.map(o => `L${x(n - 1 + o.hours_ahead).toFixed(1)} ${y(o.mid).toFixed(1)}`).join("");
+  const hm = r.high_mark_m > lo && r.high_mark_m < hi ? `<path d="M0 ${y(r.high_mark_m).toFixed(1)}H${W}" stroke="var(--watch)" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>` : "";
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${hm}<path d="${past}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${fut}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="M${x(n - 1).toFixed(1)} ${y(r.level_m).toFixed(1)}h0" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>`;
+}
+const RANK = {"very high": 0, "high": 1, "rise possible": 2, "rising": 3, "steady": 4, "falling": 5};
+const concern = (a, b) => (RANK[a.status] ?? 4) - (RANK[b.status] ?? 4) || b.level_m / b.high_mark_m - a.level_m / a.high_mark_m;
+const FILTERS = {all: () => true, high: r => r.status === "high" || r.status === "very high", rising: r => r.status === "rising" || r.status === "rise possible", mine: r => isFav(r)};
+let flt = "all";
 const chip = r => { const [t, c] = STATUS[r.status] || [r.status, "s-calm"]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const day = r => r.outlook.find(o => o.hours_ahead === 24) || r.outlook[r.outlook.length - 1];
 
@@ -242,16 +298,17 @@ const card = r => { const d = day(r), f = isFav(r), t = meta(r).town; return `
       <div class="staff">${staff(r)}</div>
       <div><div class="row"><h2>${esc(name(r))}</h2>${chip(r)}</div>
         <div class="river">${t ? `Near ${esc(t)} · ` : ""}high mark ${esc(m2(r.high_mark_m))} m</div>
-        <div class="big">${esc(m2(r.level_m))}<small> m</small></div>
+        <div class="lvl"><span class="big">${esc(m2(r.level_m))}<small> m</small></span>${(t3 => `<span class="trend ${t3.cls}">${t3.arrow} ${esc(t3.text)}</span>`)(trend(r))}</div>
         <div class="next">By ${esc(hhmm(d.uk_time))} ${esc(dayLabel(d.uk_time))}: likely <b>${esc(m2(d.mid))} m</b>, range ${esc(m2(d.low))} to ${esc(m2(d.high))} m</div>
-      </div></a>
+      </div>${spark(r)}</a>
     <button class="star" data-fav="${esc(r.station)}" aria-pressed="${f}" aria-label="${f ? "Remove" : "Add"} ${esc(name(r))} ${f ? "from" : "to"} my rivers">${f ? "★" : "☆"}</button></div>`; };
 
 function listHtml(q) {
   q = (q || "").trim().toLowerCase();
   const hit = r => !q || `${name(r)} ${meta(r).town || ""} ${r.station.replace(/_/g, " ")}`.toLowerCase().includes(q);
-  const mine = DATA.filter(r => isFav(r) && hit(r)), rest = DATA.filter(r => !isFav(r) && hit(r));
-  if (!mine.length && !rest.length) return `<div class="empty">No river or town matches "${esc(q)}".</div>`;
+  const pool = DATA.filter(r => hit(r) && FILTERS[flt](r)).sort(concern);
+  const mine = pool.filter(isFav), rest = pool.filter(r => !isFav(r));
+  if (!mine.length && !rest.length) return `<div class="empty">${q ? `No river or town matches "${esc(q)}".` : flt === "mine" ? "No rivers starred yet. Tap the star on a river to keep it here." : flt === "high" ? "No river is above its high mark right now." : "No river is rising right now."}</div>`;
   return (mine.length ? `<h2 class="sec">My rivers</h2><div class="grid">${mine.map(card).join("")}</div>` : "")
     + (rest.length ? `<h2 class="sec">${mine.length ? "Other rivers" : "All rivers"}</h2>${favs.length ? "" : `<p class="hint">Tap the star on a river to keep it at the top.</p>`}<div class="grid">${rest.map(card).join("")}</div>` : "");
 }
@@ -266,6 +323,7 @@ function rivers() {
     <ol><li><b>Find your river</b> by name or town, and tap its star.</li><li><b>Add your own mark</b> on its page, such as the level where your path floods.</li><li><b>Check back</b>: the app tells you when the outlook reaches your mark.</li></ol>
     <p style="margin:0 0 14px">It is an experimental outlook, not a flood warning, and it shows how right it has been.</p><button class="btn" data-welcome>Got it</button></div>` : ""}
   <label class="find"><span>Find a river or town</span><input id="q" type="search" placeholder="Lagan, Omagh, Strabane" autocomplete="off"></label>
+  <div class="pills" role="group" aria-label="Show">${[["all", "All"], ["high", "High"], ["rising", "Rising"], ["mine", "My rivers"]].map(([k, lab]) => { const n = DATA.filter(FILTERS[k]).length; return `<button class="pill${k === "high" && n ? " hot" : ""}" data-flt="${k}" aria-pressed="${flt === k}">${lab} <b>${n}</b></button>`; }).join("")}</div>
   <div id="list">${listHtml("")}</div>`;
 }
 
@@ -315,7 +373,11 @@ function river(r) {
   const f = isFav(r), mine = myMarks(r), heads = headsUp(r), sc = (r.scorecard || []).slice().reverse();
   return `<a class="back" href="#rivers">Back to rivers</a>
   <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
-    <div class="row" style="gap:14px">${chip(r)}<span class="big">${esc(m2(r.level_m))}<small> m</small></span></div></div>
+  </div>
+  ${(() => { const t3 = trend(r), [stxt, scls] = STATUS[r.status] || [r.status, "s-calm"], top = Math.max(r.very_high_mark_m, r.level_m) * 1.05, pc = v => Math.min(100, v / top * 100).toFixed(1), gap = r.high_mark_m - r.level_m;
+    return `<div class="trio"><div><span>Height</span><b>${esc(m2(r.level_m))} m</b></div><div><span>Trend</span><b>${t3.arrow} ${t3.word}</b><small>${esc(t3.text.replace(/^Steady.*/, "little change in 3 h"))}</small></div><div class="${scls === "s-high" ? "t-high" : scls === "s-watch" ? "t-watch" : ""}"><span>State</span><b>${esc(stxt)}</b></div></div>
+    <div class="room"><div class="track" role="img" aria-label="Level ${esc(m2(r.level_m))} metres against a high mark of ${esc(m2(r.high_mark_m))} and a very high mark of ${esc(m2(r.very_high_mark_m))}"><div class="fill" style="width:${pc(r.level_m)}%"></div><i class="tick" style="left:${pc(r.high_mark_m)}%;background:var(--watch)"></i><i class="tick" style="left:${pc(r.very_high_mark_m)}%;background:var(--high)"></i></div>
+      <p>${gap > 0 ? `<b>${esc(m2(gap))} m</b> below the high mark (${esc(m2(r.high_mark_m))} m)` : `<b>${esc(m2(-gap))} m</b> above the high mark (${esc(m2(r.high_mark_m))} m)`}. Very high is ${esc(m2(r.very_high_mark_m))} m.</p></div>`; })()}
   <div class="acts"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share ? `<button class="btn" data-share="${esc(r.station)}">Share</button>` : ""}</div>
   ${heads.length ? `<div class="heads" role="status"><h2>Heads-up on your marks</h2><ul>${heads.map(h => `<li${h.hi ? ' class="hi"' : ""}>${esc(h.text)}</li>`).join("")}</ul></div>` : ""}
   <div class="fig" id="chart" data-st="${esc(slug(r))}"><svg aria-hidden="true"></svg></div>
@@ -436,6 +498,8 @@ function route(keep) {
 }
 view.addEventListener("click", ev => {
   const fav = ev.target.closest("[data-fav]"), rm = ev.target.closest("[data-rm]"), sh = ev.target.closest("[data-share]");
+  const pf = ev.target.closest("[data-flt]");
+  if (pf) { flt = pf.dataset.flt; route(true); return; }
   if (ev.target.closest("[data-welcome]")) { store.set("rw-welcomed", true); route(true); return; }
   if (fav) { const st = fav.dataset.fav; favs = favs.includes(st) ? favs.filter(x => x !== st) : [...favs, st]; store.set("rw-favs", favs); route(true); }
   else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); }
