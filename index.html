@@ -75,7 +75,8 @@ main.wrap{padding-top:28px;padding-bottom:40px}
 .s-calm{background:var(--calmbg);color:var(--calm)}.s-watch{background:var(--watchbg);color:var(--watch)}.s-high{background:var(--highbg);color:var(--high)}
 .asof,.lead p.asof{color:var(--watch);font-size:14px;font-weight:600;margin-top:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-main h1:focus{outline:none}
+main h1:focus,#marks:focus{outline:none}
+.est{font-size:15px;margin-top:4px}.est b{font-weight:600;white-space:nowrap}
 .next{font-size:15px;color:var(--soft);margin-top:6px}
 .next b{color:var(--ink);font-weight:600;white-space:nowrap}
 .staff{height:150px}
@@ -211,6 +212,7 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 .fig text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 .fig{touch-action:pan-y;cursor:crosshair}
 .fig:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
+.fig .lab-now{fill:var(--ink);font-weight:600}
 .fig .lab-high{fill:var(--watch);font-weight:600}
 .readout{min-height:24px;margin:10px 2px 0;font-size:15px}
 .readout b{font-weight:600}
@@ -300,6 +302,7 @@ const PAST = {"Antrim":[2017,[["2026-01-27",3.98],["2023-11-01",3.5],["2024-11-2
 // Favourites and personal marks stay on this device only (browser storage); nothing is sent anywhere.
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let favs = store.get("rw-favs", []), marks = store.get("rw-marks", {});
+const MAX_MARKS = 6;
 const isFav = r => favs.includes(r.station);
 const myMarks = r => Array.isArray(marks[r.station]) ? marks[r.station] : [];
 const stamp = s => `${local(s).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})} ${hhmm(s)}`;
@@ -315,19 +318,32 @@ const behind = r => newestRead() - ukMs(r.reading_uk_time) > 2 * 36e5;
 const ahead = r => r.outlook.filter(o => ukMs(o.uk_time) > Date.now());
 const when = o => `${hhmm(o.uk_time)} ${dayLabel(o.uk_time)}`;
 const lead = o => { const h = Math.round((ukMs(o.uk_time) - Date.now()) / 36e5); return h < 1 ? "within the hour" : `about ${h} hour${h === 1 ? "" : "s"} away`; };
+// Past this age a level is shown with its time, never as if it were now
+const dated = r => ageH(r) >= 1.5;
+// Readings are often hours old by the time they are seen: read the issued outlook at the time now, in a straight line between its hours
+function nowEst(r) {
+  const h = ageH(r); if (!dated(r)) return null;
+  const p = [{hours_ahead: 0, low: r.level_m, mid: r.level_m, high: r.level_m}, ...r.outlook], i = p.findIndex(o => o.hours_ahead >= h); if (i < 1) return null;
+  const a = p[i - 1], b = p[i], f = (h - a.hours_ahead) / (b.hours_ahead - a.hours_ahead), at = k => a[k] + (b[k] - a[k]) * f;
+  return {h, low: at("low"), mid: at("mid"), high: at("high")};
+}
+const readAt = r => when({uk_time: r.reading_uk_time}).replace(/ today$/, "");
 // One plain sentence per river: what matters, and by when. kind: high, likely, could, below or none
 function answer(r) {
-  const fut = ahead(r), hm = r.high_mark_m, vh = r.very_high_mark_m, last = fut[fut.length - 1], was = isOld(r);
+  const fut = ahead(r), hm = r.high_mark_m, vh = r.very_high_mark_m, last = fut[fut.length - 1], e = nowEst(r), down = !!e && e.mid < hm, was = isOld(r) || down;
   if (r.level_m >= hm) {
     const now = `${was ? "Was above" : "Above"} its ${r.level_m >= vh ? "very high" : "high"} mark`;
+    if (down) return {kind: "high", text: `${now} at ${readAt(r)}. Probably back below ${r.level_m >= vh ? "the high mark" : "it"} by now.`};
     const back = fut.find(o => o.mid < hm);
     return {kind: "high", text: !fut.length ? `${now} at ${when({uk_time: r.reading_uk_time})}.` : back ? `${now}. Likely back below ${r.level_m >= vh ? "the high mark" : "it"} by ${when(back)}.` : `${now}, and likely to stay up until at least ${when(last)}.`};
   }
   if (!fut.length) return {kind: "none", text: "This outlook has run out. A new one is due."};
   const likely = fut.find(o => o.mid >= hm), could = fut.find(o => o.high >= hm);
+  if (e && e.mid >= hm) return {kind: "likely", text: "Probably above its high mark by now."};
   if (likely) return {kind: "likely", text: `Likely to pass its high mark by ${when(likely)}.`};
+  if (e && e.high >= hm) return {kind: "could", text: "Could be above its high mark by now, but more likely still below."};
   if (could) return {kind: "could", text: `Could pass its high mark by ${when(could)}, but more likely to stay below.`};
-  const cm = Math.round((last.mid - r.level_m) * 100);
+  const cm = Math.round((last.mid - (e ? e.mid : r.level_m)) * 100);
   return {kind: "below", text: `Staying below its high mark. ${Math.abs(cm) < 2 ? "Little change" : `Likely ${Math.abs(cm)} cm ${cm > 0 ? "higher" : "lower"}`} by ${when(last)}.`};
 }
 // Position is asked for only when the button is tapped, used here to sort the list, and never stored or sent
@@ -346,10 +362,11 @@ function nearMe() {
 // A gauge fault left a false record at Dunminning (6.30 m, Feb 2019); use the checked peak where the two are far apart
 const recMax = r => { const pk = PAST[r.station]; return pk && pk[1].length && r.record_max_m > pk[1][0][1] * 1.5 ? Math.max(pk[1][0][1], r.level_m) : r.record_max_m; };
 function headsUp(r) {
-  const fut = ahead(r), old = isOld(r);
+  const fut = ahead(r), old = isOld(r), e = nowEst(r);
   return myMarks(r).map(mk => {
     const up = mk.dir !== "down", q = `"${mk.label}" (${m2(mk.level)} m)`, todo = mk.todo || "", verb = up ? "rise" : "fall";
-    if (up ? r.level_m >= mk.level : r.level_m <= mk.level) return {hi: true, todo, text: `${name(r)} ${old ? "was" : "is"} ${up ? "above" : "below"} your mark ${q} ${old ? `at ${when({uk_time: r.reading_uk_time})}` : "now"}.`};
+    if (up ? r.level_m >= mk.level : r.level_m <= mk.level) return {hi: true, todo, text: `${name(r)} ${old ? "was" : "is"} ${up ? "above" : "below"} your mark ${q} ${old ? `at ${when({uk_time: r.reading_uk_time})}` : "now"}.${e && (up ? e.mid < mk.level : e.mid > mk.level) ? ` Probably back ${up ? "below" : "above"} it by now.` : ""}`};
+    if (e && (up ? e.mid >= mk.level : e.mid <= mk.level)) return {hi: true, todo, text: `${name(r)} is probably ${up ? "above" : "below"} your mark ${q} by now.`};
     const likely = fut.find(o => up ? o.mid >= mk.level : o.mid <= mk.level);
     if (likely) return {hi: true, todo, text: `${name(r)} is likely to ${verb} to ${q} by ${when(likely)}, ${lead(likely)}.`};
     const poss = fut.find(o => up ? o.high >= mk.level : o.low <= mk.level);
@@ -394,12 +411,13 @@ function staff(r) {
   </svg>`;
 }
 
-const card = r => { const f = isFav(r), t = meta(r).town, km = kmTo(r), t3 = trend(r); return `
+const card = r => { const f = isFav(r), t = meta(r).town, km = kmTo(r), t3 = trend(r), e = nowEst(r); return `
   <div class="cw"><a class="card" href="#river-${esc(slug(r))}">
       <div class="staff">${staff(r)}</div>
       <div><h2>${esc(name(r))}</h2>
         <div class="river">${t ? `Near ${esc(t)}` : ""}${km != null ? `, ${esc(kmText(km))} from you` : ""}</div>
-        <div class="lvl"><span class="big">${esc(m2(r.level_m))}<small> m</small></span>${chip(r)}<span class="trend ${t3.cls}">${t3.arrow} ${esc(t3.text)}</span></div>
+        <div class="lvl"><span class="big">${esc(m2(r.level_m))}<small> m</small></span>${chip(r)}${dated(r) ? `<span class="trend">at ${esc(readAt(r))}</span>` : `<span class="trend ${t3.cls}">${t3.arrow} ${esc(t3.text)}</span>`}</div>
+        ${e ? `<div class="est">About <b>${esc(m2(e.mid))} m</b> now, by the outlook</div>` : ""}
         ${behind(r) ? `<div class="asof">Last read ${esc(when({uk_time: r.reading_uk_time}))}</div>` : ""}
         <div class="next">${esc(answer(r).text)}</div>
       </div>${spark(r)}</a>
@@ -411,7 +429,9 @@ function listHtml(q) {
   const pool = DATA.filter(r => hit(r) && FILTERS[flt](r)).sort(here ? (a, b) => (kmTo(a) ?? 1e9) - (kmTo(b) ?? 1e9) : concern);
   if (here && pool.length) return `<h2 class="sec">Nearest to you</h2><div class="grid">${pool.map(card).join("")}</div>`;
   const mine = pool.filter(isFav), rest = pool.filter(r => !isFav(r));
-  if (!mine.length && !rest.length) return `<div class="empty">${q ? `No river or town matches "${esc(q)}".` : flt === "mine" ? "No rivers starred yet. Tap the star on a river to keep it here." : flt === "high" ? "No river is above its high mark right now." : "No river is rising right now."}</div>`;
+  const hid = q && flt !== "all" ? DATA.filter(hit).length : 0;
+  if (hid && !pool.length) return `<div class="empty">${hid} river${hid === 1 ? " matches" : "s match"} "${esc(q)}", but not in this list.<br><button class="btn" data-flt="all" style="margin-top:12px">Show ${hid === 1 ? "it" : "them"}</button></div>`;
+  if (!mine.length && !rest.length) return `<div class="empty">${q ? `No river or town here matches "${esc(q)}". The app covers ${DATA.length} gauges; <a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI lists the rest</a>.` : flt === "mine" ? "No rivers starred yet. Tap the star on a river to keep it here." : flt === "high" ? "No river was above its high mark at the last reading." : "No river is expected to rise much."}</div>`;
   return (mine.length ? `<h2 class="sec">My rivers</h2><div class="grid">${mine.map(card).join("")}</div>` : "")
     + (rest.length ? `<h2 class="sec">${mine.length ? "Other rivers" : "All rivers"}</h2>${favs.length ? "" : `<p class="hint">Tap the star on a river to keep it at the top.</p>`}<div class="grid">${rest.map(card).join("")}</div>` : "");
 }
@@ -506,9 +526,9 @@ function initMap() {
 
 function why(r) {
   const rain = r.rain_next_24h_mm, rainTxt = rain >= 0.5 ? `${rain.toFixed(rain < 10 ? 1 : 0)} mm of rain was forecast for the 24 hours after this reading.` : "No rain of note was forecast for the 24 hours after this reading.";
-  const top = Math.max(r.level_m, ...ahead(r).map(o => o.high));
+  const top = Math.max(r.level_m, nowEst(r)?.high ?? 0, ...ahead(r).map(o => o.high));
   if (r.level_m >= r.high_mark_m) return ["high", "", `It is only this high about ${r.level_m >= r.very_high_mark_m ? "1" : "5"} hour${r.level_m >= r.very_high_mark_m ? "" : "s"} in every 100. ${rainTxt} Take care near the water and check official advice.`];
-  if (top >= r.high_mark_m) return ["watch", "", `${rainTxt} The top of the range reaches ${m2(top)} m; the high mark is ${m2(r.high_mark_m)} m. Treat this as a reason to look again later, not as a flood forecast.`];
+  if (top >= r.high_mark_m) return ["watch", "", `${rainTxt} The top of the range reaches ${m2(top)} m; the high mark is ${m2(r.high_mark_m)} m. ${nowEst(r)?.mid >= r.high_mark_m ? "Check the official live level, and take care near the water." : "Treat this as a reason to look again later, not as a flood forecast."}`];
   return ["", "", `${rainTxt}${ahead(r).length ? ` Even the top of the range (${m2(top)} m) stays ${m2(r.high_mark_m - top)} m below the high mark.` : ""}`];
 }
 
@@ -519,26 +539,26 @@ function river(r) {
   return `<a class="back" href="#rivers">Back to rivers</a>
   <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
   </div>
-  ${(() => { const t3 = trend(r), [stxt, scls] = STATUS[r.status] || [r.status, "s-calm"], top = Math.max(r.very_high_mark_m, r.level_m) * 1.05, pc = v => Math.min(100, v / top * 100).toFixed(1), gap = r.high_mark_m - r.level_m;
-    return `<div class="answer ${cls}"><b>${esc(ans.text)}</b><p>${esc(text)}</p></div><div class="trio"><div><span>Height</span><b>${esc(m2(r.level_m))} m</b></div><div><span>Trend</span><b>${t3.arrow} ${t3.word}</b><small>${esc(t3.text.replace(/^Steady.*/, "little change in 3 h"))}</small></div><div class="${scls === "s-high" ? "t-high" : scls === "s-watch" ? "t-watch" : ""}"><span>State</span><b>${esc(stxt)}</b></div></div>
+  ${(() => { const t3 = trend(r), [stxt, scls] = STATUS[r.status] || [r.status, "s-calm"], top = Math.max(r.very_high_mark_m, r.level_m) * 1.05, pc = v => Math.min(100, v / top * 100).toFixed(1), gap = r.high_mark_m - r.level_m, e = nowEst(r);
+    return `<div class="answer ${cls}"><b>${esc(ans.text)}</b><p>${esc(text)}</p></div><div class="trio"><div><span>Height</span><b>${esc(m2(r.level_m))} m</b>${dated(r) ? `<small>at ${esc(readAt(r))}</small>` : ""}</div><div><span>Trend</span><b>${t3.arrow} ${t3.word}</b><small>${esc(t3.text.replace(/^Steady.*/, "little change in 3 h"))}</small></div><div class="${scls === "s-high" ? "t-high" : scls === "s-watch" ? "t-watch" : ""}"><span>State</span><b>${esc(stxt)}</b>${dated(r) ? `<small>at ${esc(readAt(r))}</small>` : ""}</div></div>
     <div class="room"><div class="track" role="img" aria-label="Level ${esc(m2(r.level_m))} metres against a high mark of ${esc(m2(r.high_mark_m))} and a very high mark of ${esc(m2(r.very_high_mark_m))}"><div class="fill" style="width:${pc(r.level_m)}%"></div><i class="tick" style="left:${pc(r.high_mark_m)}%;background:var(--watch)"></i><i class="tick" style="left:${pc(r.very_high_mark_m)}%;background:var(--high)"></i></div>
-      <p>${Math.abs(gap) < 0.005 ? `<b>Right at</b> the high mark (${esc(m2(r.high_mark_m))} m)` : gap > 0 ? `<b>${esc(m2(gap))} m</b> below the high mark (${esc(m2(r.high_mark_m))} m)` : `<b>${esc(m2(-gap))} m</b> above the high mark (${esc(m2(r.high_mark_m))} m)`}. Very high is ${esc(m2(r.very_high_mark_m))} m.</p></div>`; })()}
+      <p>${dated(r) ? `At ${esc(readAt(r))}: ` : ""}${Math.abs(gap) < 0.005 ? `<b>Right at</b> the high mark (${esc(m2(r.high_mark_m))} m)` : gap > 0 ? `<b>${esc(m2(gap))} m</b> below the high mark (${esc(m2(r.high_mark_m))} m)` : `<b>${esc(m2(-gap))} m</b> above the high mark (${esc(m2(r.high_mark_m))} m)`}. Very high is ${esc(m2(r.very_high_mark_m))} m.</p>${e ? `<p>Going by the outlook, about <b>${esc(m2(e.mid))} m</b> now (range ${esc(m2(e.low))} to ${esc(m2(e.high))} m).</p>` : ""}</div>`; })()}
   ${headsHtml(heads)}
   <div class="fig" id="chart" data-st="${esc(slug(r))}" tabindex="0" role="group" aria-label="Chart of the last 48 hours and the next 24. Use the left and right arrow keys to read each time."><svg aria-hidden="true"></svg></div>
   <p class="readout idle" id="readout" role="status">Tap or drag along the chart to read a time.</p>
   <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
   <div class="tiles">${tiles}</div>
   <div class="acts" style="margin-top:14px"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share ? `<button class="btn" data-share="${esc(r.station)}">Share</button>` : ""}<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#flood">Flood help</a></div>
-  <div class="panel"><h3>My marks</h3>
+  <div class="panel"><h3 id="marks" tabindex="-1">My marks</h3>
     <p>Add a level that matters to you, and what you will do when it comes. Marks stay on this phone.</p>
     ${mine.length ? `<ul class="mk">${mine.map((mk, i) => `<li><span><i></i>${esc(mk.label)}: ${mk.dir === "down" ? "falls" : "rises"} to <b>${esc(m2(mk.level))} m</b>${mk.todo ? `<span class="todo">To do: ${esc(mk.todo)}</span>` : ""}</span><button class="btn" data-rm="${i}" data-st="${esc(r.station)}" aria-label="Remove mark ${esc(mk.label)}">Remove</button></li>`).join("")}</ul>` : ""}
-    <details class="fold"${mine.length ? "" : " open"}><summary>Add a mark</summary><div><form class="addmark" style="margin-top:0" data-st="${esc(r.station)}">
+    ${mine.length >= MAX_MARKS ? `<p>That is all ${MAX_MARKS} marks this river can hold. Remove one to add another.</p>` : `<details class="fold"${mine.length ? "" : " open"}><summary>Add a mark</summary><div><form class="addmark" style="margin-top:0" data-st="${esc(r.station)}">
       <label class="wide">Name<input name="label" required maxlength="30" placeholder="Towpath floods"></label>
       <label>When it<select name="dir"><option value="up">rises to</option><option value="down">falls to</option></select></label>
       <label>Level (m)<input name="level" required type="number" step="0.01" min="0" max="15" inputmode="decimal" placeholder="${esc(m2(r.high_mark_m))}"></label>
       <label class="wide">What I will do (optional)<input name="todo" maxlength="80" placeholder="Move the car, fit the floodboard"></label>
       <div class="wide acts" style="margin:0"><button class="btn pri" type="submit">Add mark</button><button class="btn" type="button" data-uselevel="${esc(m2(r.level_m))}">Use latest level, ${esc(m2(r.level_m))} m</button></div>
-    </form></div></details></div>
+    </form></div></details>`}</div>
   ${(() => { const pf = PAST[r.station]; if (!pf || !pf[1].length) return ""; const d = day(r), top = Math.max(pf[1][0][1], d.high, r.level_m);
     const row = (cls, lab, v) => `<li class="${cls}"><div class="lab"><span>${lab}</span><b>${esc(m2(v))} m</b></div><div class="bar"><i style="width:${Math.max(2, Math.min(100, v / top * 100)).toFixed(1)}%"></i></div></li>`;
     return `<details class="fold"><summary>Past high water<small>${esc(m2(pf[1][0][1]))} m at most</small></summary><div>
@@ -615,7 +635,9 @@ function chart() {
   const edges = [-48, ...mids.filter(h => h > -48 && h < 24), 24];
   edges.slice(1, -1).forEach(h => g += `<line x1="${x(h)}" x2="${x(h)}" y1="${T}" y2="${H - B + 6}" stroke="var(--line)"/>`);
   edges.slice(1).forEach((e, i) => { const c = (edges[i] + e) / 2, d = new Date(t0 + c * hr); if (x(e) - x(edges[i]) > 34) g += `<text x="${x(c)}" y="${H - 9}" text-anchor="middle">${d.toLocaleDateString("en-GB", {weekday: "short"})}</text>`; });
-  g += `<text x="${x(0)}" y="18" text-anchor="middle">Read ${hhmm(r.reading_uk_time)}</text>`;
+  const nowH = nowEst(r)?.h;
+  g += `<text x="${x(0) + (nowH ? 4 : 0)}" y="18" text-anchor="${nowH ? "end" : "middle"}">Read ${hhmm(r.reading_uk_time)}</text>`;
+  const nowLine = nowH ? `<line x1="${x(nowH)}" x2="${x(nowH)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text class="lab-now" x="${Math.min(W - 32, Math.max(x(nowH) - 13, x(0) + 11))}" y="18">Now</text>` : "";
   const band = fut.map(o => `${x(o.hours_ahead)},${y(o.high)}`).join(" ") + " " + [...fut].reverse().map(o => `${x(o.hours_ahead)},${y(o.low)}`).join(" ");
   const line = past.map(p => `${x(p[0])},${y(p[1])}`).join(" ");
   const mid = fut.map(o => `${x(o.hours_ahead)},${y(o.mid)}`).join(" ");
@@ -623,7 +645,7 @@ function chart() {
     : `<text x="${W - R}" y="${T + 12}" text-anchor="end">High mark ${m2(r.high_mark_m)} m is ${m2(r.high_mark_m - r.level_m)} m above now, off this scale</text>`;
   myMarks(r).filter(mk => mk.level > lo && mk.level < hi).forEach(mk => g += `<line x1="${L}" x2="${W - R}" y1="${y(mk.level)}" y2="${y(mk.level)}" stroke="var(--mine)" stroke-width="2" stroke-dasharray="3 5"/><text x="${W - R - 4}" y="${y(mk.level) + (mk.dir === "down" ? 15 : -6)}" text-anchor="end">${esc(mk.label)}</text>`);
   s.innerHTML = g + `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="2 4"/>`
-    + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + markTxt
+    + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + nowLine + markTxt
     + `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`
     + `<polyline points="${mid}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="7 5"/>`
     + `<circle cx="${x(0)}" cy="${y(r.level_m)}" r="5" fill="var(--ink)"/><g id="cursor"></g>`;
@@ -655,6 +677,8 @@ function route(keep) {
   const r = h.startsWith("river-") ? DATA.find(x => "river-" + slug(x) === h) : null;
   const q = document.getElementById("q"), qv = keep && q ? q.value : "";
   if (!keep) picked = null;
+  // Drawing again replaces the button just pressed, so find it again for keyboard and screen reader users
+  const ae = document.activeElement, at = keep && view.contains(ae) && ["data-flt", "data-near", "data-fav"].find(k => ae.hasAttribute(k)), sel = at && `[${at}="${ae.getAttribute(at)}"]`;
   view.innerHTML = h === "reliable" ? reliable() : h === "flood" ? floodHelp() : h === "map" ? mapView() : r ? river(r) : rivers();
   [["nav-rivers", !["reliable", "map", "flood"].includes(h)], ["nav-flood", h === "flood"], ["nav-map", h === "map"], ["nav-reliable", h === "reliable"]].forEach(([id, on]) => { const a = document.getElementById(id); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : "Riverwatch NI";
@@ -663,6 +687,7 @@ function route(keep) {
   const nq = document.getElementById("q");
   if (nq) { if (qv) { nq.value = qv; document.getElementById("list").innerHTML = listHtml(qv); } nq.addEventListener("input", () => { const l = document.getElementById("list"); l.innerHTML = listHtml(nq.value); const n = l.querySelectorAll(".card").length; document.getElementById("found").textContent = `${n} river${n === 1 ? "" : "s"} shown`; }); }
   if (h === "map") initMap();
+  if (sel) view.querySelector(sel)?.focus({preventScroll: true});
   window.scrollTo(0, keep ? top : 0);
 }
 view.addEventListener("click", ev => {
@@ -674,7 +699,7 @@ view.addEventListener("click", ev => {
   if (pf) { flt = pf.dataset.flt; route(true); return; }
   if (ev.target.closest("[data-welcome]")) { store.set("rw-welcomed", true); route(true); return; }
   if (fav) { const st = fav.dataset.fav; favs = favs.includes(st) ? favs.filter(x => x !== st) : [...favs, st]; store.set("rw-favs", favs); route(true); view.querySelector(`[data-fav="${st}"]`)?.focus({preventScroll: true}); }
-  else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); }
+  else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); document.getElementById("marks")?.focus({preventScroll: true}); }
   else if (sh) { const r = DATA.find(x => x.station === sh.dataset.share); navigator.share({title: `${name(r)} · Riverwatch NI`, text: `${name(r)}: ${m2(r.level_m)} m at ${stamp(r.reading_uk_time)}. ${answer(r).text} Experimental outlook, not a flood warning.`, url: location.href}).catch(() => {}); }
 });
 for (const type of ["pointerdown", "pointermove"]) view.addEventListener(type, ev => { const c = ev.target.closest("#chart"); if (c) pickAt(c, ev.clientX); });
@@ -689,7 +714,7 @@ view.addEventListener("submit", ev => {
   ev.preventDefault();
   const label = f.label.value.trim(), level = Number(f.level.value);
   if (!label || !(level >= 0)) return;
-  const st = f.dataset.st; marks[st] = [...myMarks({station: st}), {label, level, dir: f.dir.value, todo: f.todo.value.trim()}].slice(0, 6); store.set("rw-marks", marks); route(true);
+  const st = f.dataset.st; marks[st] = [...myMarks({station: st}), {label, level, dir: f.dir.value, todo: f.todo.value.trim()}].slice(0, MAX_MARKS); store.set("rw-marks", marks); route(true); document.getElementById("marks")?.focus({preventScroll: true});
 });
 // On a new page, put keyboard and screen reader users at its heading
 window.addEventListener("hashchange", () => { route(); const h1 = view.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({preventScroll: true}); } });
