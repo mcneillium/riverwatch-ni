@@ -273,7 +273,7 @@ footer b{color:var(--ink)}
 </style>
 <footer><div class="wrap">
 <p><b>Experimental outlook, not a flood warning.</b> Readings are provisional and can be revised. Do not rely on this page for safety decisions. For flooding, call the Flooding Incident Line on <b>0300 2000 100</b>; in an emergency call 999.</p>
-<p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.<span id="privacy" hidden> <a href="privacy.html">Privacy</a></span></p>
+<p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.<span id="privacy" hidden> <a href="privacy.html">Privacy</a> ·</span> <a href="https://github.com/mcneillium/riverwatch-ni/issues">Report a problem with the app</a> (public, needs a GitHub account).</p>
 </div></footer>
 
 <script src="data.js"></script>
@@ -558,7 +558,7 @@ function river(r) {
   <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
   <div class="tiles">${tiles}</div>
   <p class="note">The drop in each box is the rain forecast since the box before${dated(r) ? `, starting from ${esc(readAt(r))}` : ", starting from the reading"}.</p>
-  <div class="acts" style="margin-top:14px"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share ? `<button class="btn" data-share="${esc(r.station)}">Share</button>` : ""}<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#flood">Flood help</a></div>
+  <div class="acts" style="margin-top:14px"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share || navigator.clipboard ? `<button class="btn" data-share="${esc(r.station)}">${navigator.share ? "Share" : "Copy to share"}</button>` : ""}<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#flood">Flood help</a></div>
   ${up.length || dn.length ? `<div class="panel" style="margin-bottom:14px"><h3>On the same water</h3>${up.length ? "<p>A rise upstream can reach here later. The outlook above already allows for it.</p>" : ""}<ul class="links">${up.map(x => link(x, "Upstream")).join("")}${dn.map(x => link(x, "Downstream")).join("")}</ul></div>` : ""}
   <div class="panel"><h3 id="marks" tabindex="-1">My marks</h3>
     <p>Add a level that matters to you, and what you will do when it comes. Marks stay on this phone.</p>
@@ -711,7 +711,9 @@ view.addEventListener("click", ev => {
   if (ev.target.closest("[data-welcome]")) { store.set("rw-welcomed", true); route(true); return; }
   if (fav) { const st = fav.dataset.fav; favs = favs.includes(st) ? favs.filter(x => x !== st) : [...favs, st]; store.set("rw-favs", favs); route(true); view.querySelector(`[data-fav="${st}"]`)?.focus({preventScroll: true}); }
   else if (rm) { const st = rm.dataset.st; marks[st] = myMarks({station: st}).filter((_, i) => i !== Number(rm.dataset.rm)); store.set("rw-marks", marks); route(true); document.getElementById("marks")?.focus({preventScroll: true}); }
-  else if (sh) { const r = DATA.find(x => x.station === sh.dataset.share); navigator.share({title: `${name(r)} · Riverwatch NI`, text: `${name(r)}: ${m2(r.level_m)} m at ${stamp(r.reading_uk_time)}. ${answer(r).text} Experimental outlook, not a flood warning.`, url: location.href}).catch(() => {}); }
+  else if (sh) { const r = DATA.find(x => x.station === sh.dataset.share); const msg = {title: `${name(r)} · Riverwatch NI`, text: `${name(r)}: ${m2(r.level_m)} m at ${stamp(r.reading_uk_time)}. ${answer(r).text} Experimental outlook, not a flood warning.`, url: location.href};
+    if (navigator.share) navigator.share(msg).catch(() => {});
+    else navigator.clipboard.writeText(`${msg.text} ${msg.url}`).then(() => { sh.textContent = "Copied"; }, () => { sh.textContent = "Could not copy"; }); }
 });
 for (const type of ["pointerdown", "pointermove"]) view.addEventListener(type, ev => { const c = ev.target.closest("#chart"); if (c) pickAt(c, ev.clientX); });
 view.addEventListener("keydown", ev => {
