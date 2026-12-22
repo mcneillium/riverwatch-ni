@@ -18,7 +18,7 @@
    COLOUR deep river teal band, white ground, water blue, amber for a watch, red for high
    TYPE Space Grotesk for names and levels, Inter for text
    LAYOUT laptop: header band, river cards in two columns; phone: one column, chart first under the title */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f);--mine:light-dark(#6b3fa0,#c7a6f0)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--link:light-dark(#1f6a9c,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f);--mine:light-dark(#6b3fa0,#c7a6f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -125,7 +125,7 @@ main h1:focus,#marks:focus{outline:none}
 .money p{margin:6px 0 0}
 .nums{list-style:none;padding:0!important}
 .nums a{display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center;border-bottom:1px solid var(--line);text-decoration:none}
-.nums b{color:var(--water);white-space:nowrap}
+.nums b{color:var(--link);white-space:nowrap;flex:none}
 @media(max-width:520px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{padding:10px 2px}.tile .m{font-size:18px}.tile .h,.tile .r{font-size:12px}}
 .pills{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,4vw)) 16px;padding:2px max(16px,4vw);scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
@@ -144,7 +144,7 @@ main h1:focus,#marks:focus{outline:none}
 .trio div{padding:14px 12px}
 .trio div+div{border-left:1px solid var(--line)}
 .trio span{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
-.trio b{font:600 clamp(19px,5.4vw,26px) "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.trio b{font:600 clamp(16px,5.2vw,26px) "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
 .trio small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
 .trio div:last-child b{white-space:normal;font-size:clamp(16px,5vw,26px);line-height:1.15;display:block}
 .trio .t-high b{color:var(--high)}.trio .t-watch b{color:var(--watch)}
@@ -203,7 +203,7 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 <main class="wrap" id="view"></main>
 
 <style>
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--water);text-decoration:none;margin-bottom:6px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--link);text-decoration:none;margin-bottom:6px}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
 .top h1{font-size:clamp(30px,5vw,44px)}
 .top .sub{color:var(--soft);margin-top:4px;font-size:15px}
@@ -234,7 +234,12 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 .facts{border:1px solid var(--line);border-radius:16px;padding:6px 18px}
 .facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .facts div:last-child{border-bottom:0}
-.facts b{white-space:nowrap}
+.facts b{white-space:nowrap;flex:none}.facts b.many{white-space:normal;text-align:right;flex:0 1 auto}
+.tile .w{font-size:13px;color:var(--link);white-space:nowrap;margin-top:4px}.tile .w.dry{color:var(--soft)}
+.links{list-style:none;margin:8px 0 0;padding:0}.links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;text-decoration:none;font-size:15px}
+.links li+li{border-top:1px solid var(--line)}.links a b{display:block;color:var(--link);font-weight:600}.links a small{font-size:14px;color:var(--soft)}
+.links a>span:last-child{flex:none;font:600 17px "Space Grotesk",sans-serif}
+.links a:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.big{font-size:34px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{padding:10px 2px}.tile .m{font-size:18px}.tile .h,.tile .r{font-size:12px}}
 </style>
@@ -512,15 +517,15 @@ function initMap() {
   const fail = () => { if (document.body.contains(el)) el.outerHTML = `<div class="empty">The map needs an internet connection. The <a href="#rivers">river list</a> still works offline.</div>`; };
   loadLeaflet().then(() => {
     if (!document.body.contains(el)) return;
-    const map = L.map(el, {scrollWheelZoom: false}), pts = [];
+    const map = L.map(el, {scrollWheelZoom: false, zoomSnap: 0.25}), pts = [];
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 15, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
     DATA.forEach(r => { const m = meta(r); if (!m.lat) return;
       const [txt, cls] = STATUS[r.status] || [r.status, "s-calm"], col = cls === "s-high" ? "#b42318" : cls === "s-watch" ? "#d98200" : "#1f6fa8";
       L.circleMarker([m.lat, m.lon], {radius: isFav(r) ? 12 : 9, color: "#fff", weight: 2.5, fillColor: col, fillOpacity: 1}).addTo(map)
-        .bindTooltip(`${name(r)}: ${m2(r.level_m)} m, ${txt.toLowerCase()}`)
-        .bindPopup(`<b>${esc(name(r))}</b><br>${esc(m2(r.level_m))} m · ${esc(txt)}<br><a href="#river-${esc(slug(r))}">Open the outlook</a>`);
+        .bindTooltip(`${esc(name(r))}: ${m2(r.level_m)} m at ${esc(readAt(r))}, ${esc(txt.toLowerCase())}`)
+        .bindPopup(`<b>${esc(name(r))}</b><br>${esc(m2(r.level_m))} m at ${esc(readAt(r))} · ${esc(txt)}<br>${esc(answer(r).text)}<br><a href="#river-${esc(slug(r))}">Open the outlook</a>`, {maxWidth: 210});
       pts.push([m.lat, m.lon]); });
-    if (pts.length) map.fitBounds(pts, {padding: [30, 30]}); else map.setView([54.6, -6.7], 8);
+    if (pts.length) map.fitBounds(pts, {padding: [18, 18]}); else map.setView([54.6, -6.7], 8);
   }).catch(fail);
 }
 
@@ -534,7 +539,11 @@ function why(r) {
 
 function river(r) {
   const [cls, , text] = why(r), ans = answer(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
-  const tiles = r.outlook.filter(o => o.hours_ahead > 1).map(o => `<div class="tile${o.high >= r.high_mark_m ? " warn" : ""}${ukMs(o.uk_time) <= Date.now() ? " gone" : ""}"><div class="h"><b>${esc(hhmm(o.uk_time))}</b><br>${esc(dayLabel(o.uk_time))}</div><div class="m">${esc(m2(o.mid))} m</div><div class="r">${esc(m2(o.low))}–${esc(m2(o.high))}</div></div>`).join("");
+  // rain_mm counts up from the reading, so each tile shows only what falls since the tile before it
+  const shown = r.outlook.filter(o => o.hours_ahead > 1), mm = shown.map((o, i) => Math.max(0, o.rain_mm - (i ? shown[i - 1].rain_mm : 0)));
+  const tiles = shown.map((o, i) => `<div class="tile${o.high >= r.high_mark_m ? " warn" : ""}${ukMs(o.uk_time) <= Date.now() ? " gone" : ""}"><div class="h"><b>${esc(hhmm(o.uk_time))}</b><br>${esc(dayLabel(o.uk_time))}</div><div class="m">${esc(m2(o.mid))} m</div><div class="r">${esc(m2(o.low))}–${esc(m2(o.high))}</div><div class="w${mm[i] < 0.1 ? " dry" : ""}">${mm[i] < 0.1 ? "Dry" : `<span class="vh">Rain </span><svg width="8" height="11" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C5.500 3 8 5 8 7.200a4 3.800 0 0 1-8 0C0 5 2.500 3 4 0z" fill="currentColor"/></svg> ${esc(mm[i].toFixed(1))} mm`}</div></div>`).join("");
+  const at = st => DATA.find(x => x.station === st), up = r.model.upstream_gauges.map(at).filter(Boolean), dn = DATA.filter(x => x.model.upstream_gauges.includes(r.station));
+  const link = (x, where) => `<li><a href="#river-${esc(slug(x))}"><span><b>${esc(name(x))}</b><small>${where}. ${esc(trend(x).text)}${dated(x) ? ` to ${esc(readAt(x))}` : ""}</small></span><span>${esc(m2(x.level_m))} m</span></a></li>`;
   const f = isFav(r), mine = myMarks(r), heads = headsUp(r), sc = (r.scorecard || []).slice().reverse();
   return `<a class="back" href="#rivers">Back to rivers</a>
   <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
@@ -548,7 +557,9 @@ function river(r) {
   <p class="readout idle" id="readout" role="status">Tap or drag along the chart to read a time.</p>
   <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
   <div class="tiles">${tiles}</div>
+  <p class="note">The drop in each box is the rain forecast since the box before${dated(r) ? `, starting from ${esc(readAt(r))}` : ", starting from the reading"}.</p>
   <div class="acts" style="margin-top:14px"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share ? `<button class="btn" data-share="${esc(r.station)}">Share</button>` : ""}<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#flood">Flood help</a></div>
+  ${up.length || dn.length ? `<div class="panel" style="margin-bottom:14px"><h3>On the same water</h3>${up.length ? "<p>A rise upstream can reach here later. The outlook above already allows for it.</p>" : ""}<ul class="links">${up.map(x => link(x, "Upstream")).join("")}${dn.map(x => link(x, "Downstream")).join("")}</ul></div>` : ""}
   <div class="panel"><h3 id="marks" tabindex="-1">My marks</h3>
     <p>Add a level that matters to you, and what you will do when it comes. Marks stay on this phone.</p>
     ${mine.length ? `<ul class="mk">${mine.map((mk, i) => `<li><span><i></i>${esc(mk.label)}: ${mk.dir === "down" ? "falls" : "rises"} to <b>${esc(m2(mk.level))} m</b>${mk.todo ? `<span class="todo">To do: ${esc(mk.todo)}</span>` : ""}</span><button class="btn" data-rm="${i}" data-st="${esc(r.station)}" aria-label="Remove mark ${esc(mk.label)}">Remove</button></li>`).join("")}</ul>` : ""}
@@ -574,7 +585,7 @@ function river(r) {
       <div><span>Very high mark (top 1%)</span><b>${esc(m2(r.very_high_mark_m))} m</b></div>
       <div><span>Highest on this record</span><b>${esc(m2(recMax(r)))} m</b></div>
       ${a24 ? `<div><span>Typical error a day ahead, in testing</span><b>${esc(a24.typical_error_cm)} cm</b></div>` : ""}
-      <div><span>Upstream gauges used</span><b style="white-space:normal;text-align:right">${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ").replace(/_/g, " ") : "None")}</b></div>
+      <div><span>Upstream gauges used</span><b class="many">${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ").replace(/_/g, " ") : "None")}</b></div>
     </div></div></details>`;
 }
 
@@ -681,7 +692,7 @@ function route(keep) {
   const ae = document.activeElement, at = keep && view.contains(ae) && ["data-flt", "data-near", "data-fav"].find(k => ae.hasAttribute(k)), sel = at && `[${at}="${ae.getAttribute(at)}"]`;
   view.innerHTML = h === "reliable" ? reliable() : h === "flood" ? floodHelp() : h === "map" ? mapView() : r ? river(r) : rivers();
   [["nav-rivers", !["reliable", "map", "flood"].includes(h)], ["nav-flood", h === "flood"], ["nav-map", h === "map"], ["nav-reliable", h === "reliable"]].forEach(([id, on]) => { const a = document.getElementById(id); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : "Riverwatch NI";
+  document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "reliable" ? "How reliable · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : "Riverwatch NI";
   const c = document.getElementById("chart");
   if (c) { chartObs.disconnect(); chartObs.observe(c); chart(); }
   const nq = document.getElementById("q");
