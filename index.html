@@ -79,7 +79,7 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:12p
 .msg,.hint{font-size:15px;color:var(--soft);margin:0 0 12px}
 .pills{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,4vw)) 14px;padding:3px max(16px,4vw);scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
-.pill{font-weight:550;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.pill{flex:none;font-weight:550;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 .pill b{font-weight:550;color:var(--soft)}
 .pill[aria-pressed=true]{background:var(--band);color:#fff;box-shadow:none}
 .pill[aria-pressed=true] b{color:#b9d6df}
@@ -167,11 +167,14 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:12p
 .tile.gone .m,.tile.gone .r,.tile.gone .w,.tile.gone .h b{color:var(--soft);font-weight:500}
 @media(max-width:480px){.tiles{margin:18px -10px 0;gap:5px}.tile{padding:12px 0}}
 @media(max-width:350px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.heads li,.mk li>span{overflow-wrap:anywhere}
 .links,.mk,.sc,.pf{list-style:none;margin:8px 0 0;padding:0}
 .links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0;text-decoration:none;font-size:15px}
 .links li+li,.mk li+li,.sc li+li,.facts div+div{border-top:1px solid var(--line)}
 .links a b{display:block;color:var(--link);font-weight:600}.links a small{font-size:14px;color:var(--soft)}
-.links a>span:last-child{flex:none;font-weight:600;font-size:17px}
+.told:empty{display:none}.panel .told{padding:10px 14px;border-radius:12px;background:var(--calmbg);color:var(--ink)}
+.links.plain li{padding:12px 0;font-size:15px}.links.plain b{display:block;font-weight:600}.links.plain small{font-size:14px;color:var(--soft)}
+.links a>span:not(:first-child){flex:none;font-weight:600;font-size:17px}
 .mk li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;font-size:15px}
 .mk i{display:inline-block;width:16px;border-top:3px dashed var(--mine);margin-right:8px;vertical-align:middle}
 .addmark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -210,7 +213,7 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:12p
 .call span{flex:1;font-weight:600;font-size:17px;line-height:1.3}.call small{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .call b{flex:none;font-weight:650;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
 .call.sos b{font-size:34px}
-.help ul{margin:8px 0 0;padding-left:20px}.help li{margin:9px 0}
+.help ul:not(.links){margin:8px 0 0;padding-left:20px}.help :not(.links)>li{margin:9px 0}
 .help li::marker{color:var(--water)}
 .panel.money{background:var(--calmbg)}.panel.money p{color:var(--ink)}
 .help .nums{list-style:none;padding:0}.help .nums li{margin:0}
@@ -259,7 +262,7 @@ footer p{margin:0}footer b{color:var(--ink)}
 
 <footer><div class="wrap">
 <p><b>Experimental outlook, not a flood warning.</b> Readings are provisional and can be revised. Do not rely on this page for safety decisions. For flooding, call the Flooding Incident Line on <b>0300 2000 100</b>; in an emergency call 999.</p>
-<p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.<span id="privacy" hidden> <a href="privacy.html">Privacy</a> ·</span> <a href="https://github.com/mcneillium/riverwatch-ni/issues">Report a problem with the app</a> (public, needs a GitHub account).</p>
+<p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.<span id="privacy" hidden> <a href="privacy.html">Privacy</a> ·</span> <a href="#mine">Back up my rivers</a> · <a href="https://github.com/mcneillium/riverwatch-ni/issues">Report a problem with the app</a> (public, needs a GitHub account).<span id="tester" hidden> Testing the Android app? <a href="https://play.google.com/store/apps/details?id=io.github.mcneillium.riverwatch">Send private feedback on Google Play</a>.</span></p>
 </div></footer>
 
 <script src="data.js"></script>
@@ -413,7 +416,7 @@ function flow(r) {
 }
 const RANK = {"very high": 0, "high": 1, "rise possible": 2, "rising": 3, "steady": 4, "falling": 5};
 const concern = (a, b) => (RANK[a.status] ?? 4) - (RANK[b.status] ?? 4) || b.level_m / b.high_mark_m - a.level_m / a.high_mark_m;
-const FILTERS = {all: () => true, high: r => r.status === "high" || r.status === "very high", rising: r => r.status === "rising" || r.status === "rise possible", mine: r => isFav(r)};
+const FILTERS = {all: () => true, high: r => r.status === "high" || r.status === "very high", rising: r => r.status === "rising" || r.status === "rise possible", mine: r => isFav(r), range: r => !!rangeSay(r)?.on};
 let flt = "all";
 const chip = r => { const [t, c] = STATUS[r.status] || [r.status, "s-calm"]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const day = r => r.outlook.find(o => o.hours_ahead === 24) || r.outlook[r.outlook.length - 1];
@@ -438,8 +441,8 @@ function listHtml(q) {
   const mine = pool.filter(isFav), rest = pool.filter(r => !isFav(r));
   const hid = q && flt !== "all" ? DATA.filter(hit).length : 0;
   if (hid && !pool.length) return `<div class="empty">${hid} river${hid === 1 ? " matches" : "s match"} "${esc(q)}", but not in this list.<br><button class="btn" data-flt="all" style="margin-top:12px">Show ${hid === 1 ? "it" : "them"}</button></div>`;
-  if (!mine.length && !rest.length) return `<div class="empty">${q ? `No river or town here matches "${esc(q)}". The app covers ${DATA.length} gauges; <a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI lists the rest</a>.` : flt === "mine" ? "No rivers starred yet. Tap the star on a river to keep it here." : flt === "high" ? "No river was above its high mark at the last reading." : "No river is expected to rise much."}</div>`;
-  return (mine.length ? `<h2 class="sec">My rivers</h2><div class="grid">${mine.map(card).join("")}</div>` : "")
+  if (!mine.length && !rest.length) return `<div class="empty">${q ? `No river or town here matches "${esc(q)}". The app covers ${DATA.length} gauges; <a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI lists the rest</a>.` : flt === "mine" ? "No rivers starred yet. Tap the star on a river to keep it here." : flt === "range" ? "None of your rivers is in its range just now." : flt === "high" ? "No river was above its high mark at the last reading." : "No river is expected to rise much."}</div>`;
+  return (mine.length ? `<h2 class="sec">My rivers</h2><div class="grid">${mine.map(card).join("")}</div><p class="hint" style="margin-top:12px"><a href="#mine">Back up or move my rivers to another phone</a></p>` : "")
     + (rest.length ? `<h2 class="sec">${mine.length ? "Other rivers" : "All rivers"}</h2>${favs.length ? "" : `<p class="hint">Tap the star on a river to keep it at the top.</p>`}<div class="grid">${rest.map(card).join("")}</div>` : "");
 }
 
@@ -459,10 +462,11 @@ function lagNote() {
 function rivers() {
   if (!DATA.length) return `<div class="empty">No outlooks yet. Run <code>python outlook.py now Newforge Kilmore_Bridge</code> to fill this page.</div>`;
   const newestReading = DATA.map(r => r.reading_uk_time).sort().pop();
+  if (flt === "range" && !DATA.some(myRange)) flt = "all";
   return `<section class="hero home"><div class="wrap"><h1>${esc(headline())}</h1><p>${DATA.some(behind) ? `${DATA.filter(r => !behind(r)).length} of ${DATA.length}` : DATA.length} rivers, read at ${esc(hhmm(newestReading))} ${esc(dayLabel(newestReading))}.</p>${lagNote()}</div><svg class="scene" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 96C120 40 220 44 340 86S560 34 700 62s200 40 300 8 150-22 200-6v126H0z" fill="#1c6a80"/><path d="M0 122c90-34 210-30 320 2s210-30 340-22 190 34 300 14 170-24 240-10v84H0z" fill="#2a8093"/><path d="M0 142c140-14 260 10 400 4s260-18 420-6 260 8 380-6v56H0z" fill="#5aa9de"/><g transform="translate(205)"><rect x="592" y="62" width="16" height="110" rx="3" fill="#f6faf9"/><path d="M592 78h8M592 92h12M592 106h8M592 120h12M592 134h8" stroke="#0b3c4d" stroke-width="2.500"/><path d="M588 98h24" stroke="#ffb547" stroke-width="4"/></g><path d="M0 158c100-12 200 8 300 0s200-10 300 0 200 8 300 0 200-8 300 0v32H0z" fill="#2f86c2"/></svg></section><div class="wrap body">
   <div class="findrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><label class="find"><span class="vh">Find a river or town</span><input id="q" type="search" placeholder="Find a river or town" autocomplete="off"></label><button class="btn" data-near aria-pressed="${!!here}">${here ? "Clear" : "Near me"}</button></div>
   ${hereMsg ? `<p class="msg" role="status">${esc(hereMsg)}</p>` : ""}
-  <div class="pills" role="group" aria-label="Show">${[["all", "All"], ["high", "High"], ["rising", "Rising"], ["mine", "My rivers"]].map(([k, lab]) => { const n = DATA.filter(FILTERS[k]).length; return `<button class="pill${k === "high" && n ? " hot" : ""}" data-flt="${k}" aria-pressed="${flt === k}">${lab} <b>${n}</b></button>`; }).join("")}</div>
+  <div class="pills" role="group" aria-label="Show">${[["all", "All"], ...(DATA.some(myRange) ? [["range", "In range"]] : []), ["high", "High"], ["rising", "Rising"], ["mine", "My rivers"]].map(([k, lab]) => { const n = DATA.filter(FILTERS[k]).length; return `<button class="pill${k === "high" && n ? " hot" : ""}" data-flt="${k}" aria-pressed="${flt === k}">${lab} <b>${n}</b></button>`; }).join("")}</div>
   ${headsHtml(DATA.flatMap(headsUp))}
   ${!favs.length && !store.get("rw-welcomed", false) ? `<div class="welcome"><p><b>New here?</b> Star your river, then add your own mark on its page, such as the level where your path floods. The app tells you when the outlook reaches it. It is experimental, not a flood warning.</p><button class="btn" data-welcome>Got it</button></div>` : ""}
   <p id="found" class="vh" role="status"></p>
@@ -496,6 +500,58 @@ function floodHelp() {
     <li><a href="https://www.nidirect.gov.uk/flooding">Flooding advice on nidirect</a></li>
     <li><a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI Rivers live water levels</a></li></ul></section>
   <p class="note full">Last checked 22 December 2026. Riverwatch NI is independent and is not an emergency service.</p></div></div>`;
+}
+
+// Everything the user has set up lives only on this phone. A copy is a link holding it all after the #, which browsers do not send to the site
+const SITE = "https://mcneillium.github.io/riverwatch-ni/";
+const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({v: 1, f: favs, m: marks, r: ranges})))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const copyLink = () => `${/^https?:$/.test(location.protocol) ? location.href.split("#")[0] : SITE}#copy-${pack()}`;
+// A copy can come from anywhere, so keep only known gauges and well-formed values
+function unpack(code) {
+  try {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))), okLevel = v => typeof v === "number" && v >= 0 && v <= 15, got = {f: [], m: {}, r: {}};
+    if (o.v !== 1) return null;
+    for (const {station: st} of DATA) {
+      if (Array.isArray(o.f) && o.f.includes(st)) got.f.push(st);
+      const g = o.r?.[st], ms = Array.isArray(o.m?.[st]) ? o.m[st].filter(k => k && typeof k.label === "string" && k.label.trim() && okLevel(k.level)) : [];
+      if (ms.length) got.m[st] = ms.map(k => ({label: k.label.trim().slice(0, 30), level: k.level, dir: k.dir === "down" ? "down" : "up", todo: typeof k.todo === "string" ? k.todo.trim().slice(0, 80) : ""}));
+      if (g && okLevel(g.lo) && okLevel(g.hi) && g.hi > g.lo) got.r[st] = {lo: g.lo, hi: g.hi};
+    }
+    return tally(got).length ? got : null;
+  } catch (e) { return null; }
+}
+const tally = c => { const n = (k, one) => k ? [`${k} ${one}${k === 1 ? "" : "s"}`] : [], m = Object.values(c.m).flat().length; return [...n(c.f.length, "starred river"), ...n(m, "mark"), ...n(Object.keys(c.r).length, "range")]; };
+const saved = () => ({f: DATA.map(r => r.station).filter(st => favs.includes(st)), m: Object.fromEntries(DATA.map(r => [r.station, myMarks(r)])), r: Object.fromEntries(DATA.filter(myRange).map(r => [r.station, myRange(r)]))});
+const listed = a => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0];
+function addCopy(c) {
+  let left = 0;
+  favs = [...new Set([...favs, ...c.f])]; ranges = {...ranges, ...c.r};
+  for (const [st, ms] of Object.entries(c.m)) {
+    const have = [...myMarks({station: st})];
+    for (const k of ms) if (!have.some(h => h.label === k.label && h.level === k.level && h.dir === k.dir)) have.length < MAX_MARKS ? have.push(k) : left++;
+    marks[st] = have;
+  }
+  store.set("rw-favs", favs); store.set("rw-marks", marks); store.set("rw-ranges", ranges);
+  return `Added.${left ? ` ${left} mark${left === 1 ? " was" : "s were"} left out, because a river holds ${MAX_MARKS} at most.` : ""}`;
+}
+let mineMsg = "";
+const setups = c => DATA.filter(r => c.f.includes(r.station) || c.m[r.station]?.length || c.r[r.station]).map(r => { const k = (c.m[r.station] || []).length, g = c.r[r.station];
+  return {r, text: [c.f.includes(r.station) && "Starred", k && `${k} mark${k === 1 ? "" : "s"}`, g && `Range ${m2(g.lo)} to ${m2(g.hi)} m`].filter(Boolean).join(", ")}; });
+function copyView(code) {
+  const c = unpack(code);
+  return `<section class="hero tuck"><div class="wrap"><h1>${c ? "Add these to this phone?" : "This copy cannot be read"}</h1><p>${c ? `This copy holds ${esc(listed(tally(c)))}.` : "The link may have been cut short. Send it again from the other phone."}</p></div></section>
+  <div class="wrap body up"><div class="help"><section class="panel">${c ? `<ul class="links plain">${setups(c).map(({r, text}) => `<li><span><b>${esc(name(r))}</b><small>${esc(text)}</small></span></li>`).join("")}</ul>
+    <p>What is already on this phone stays. If both have a range for a river, the one in this copy is used.</p>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" data-addcopy="${esc(code)}">Add them</button><a class="btn" href="#rivers">No thanks</a></div>` : `<a class="btn" href="#rivers">Go to the rivers</a>`}</section></div></div>`;
+}
+function mineView() {
+  const c = saved(), have = tally(c);
+  return `<section class="hero tuck"><div class="wrap"><h1>Back up or move</h1><p>Your stars, marks and ranges are kept only on this phone. Save a copy, or take them to a new one.</p></div></section>
+  <div class="wrap body up"><div class="help">
+  <section class="panel"><h2>On this phone</h2><p id="minemsg" class="told" role="status">${esc(mineMsg)}</p>${have.length ? `<ul class="links">${setups(c).map(({r, text}) => `<li><a href="#river-${esc(slug(r))}"><span><b>${esc(name(r))}</b><small>${esc(text)}</small></span></a></li>`).join("")}</ul>
+    <p>The copy is a link. Send it to yourself, and open it on the other phone. Anyone with the link can see your marks and ranges.</p>
+    <div class="acts" style="margin-top:14px">${navigator.share ? `<button class="btn pri" data-sendcopy>Send my copy</button>` : ""}${navigator.clipboard ? `<button class="btn${navigator.share ? "" : " pri"}" data-clipcopy>Copy the link</button>` : ""}</div>` : `<p>Nothing yet. Star a river, or add a mark or range on its page.</p>`}</section>
+  <section class="panel"><h2>Bring in a copy</h2><form id="bring" class="addmark" style="margin-top:8px"><label class="wide">Paste the link from your other phone<input id="paste" name="code" required autocomplete="off" spellcheck="false"></label><div class="wide"><button class="btn pri" type="submit">Look at it</button></div></form></section></div></div>`;
 }
 
 function mapView() {
@@ -709,13 +765,14 @@ function route(keep) {
   const r = h.startsWith("river-") ? DATA.find(x => "river-" + slug(x) === h) : null;
   const q = document.getElementById("q"), qv = keep && q ? q.value : "";
   if (!keep) picked = null;
+  if (h !== "mine") mineMsg = "";
   // Drawing again replaces the button just pressed, so find it again for keyboard and screen reader users
   const ae = document.activeElement, at = keep && view.contains(ae) && ["data-flt", "data-near", "data-fav"].find(k => ae.hasAttribute(k)), sel = at && `[${at}="${ae.getAttribute(at)}"]`;
-  view.innerHTML = h === "reliable" ? reliable() : h === "flood" ? floodHelp() : h === "map" ? mapView() : r ? river(r) : rivers();
+  view.innerHTML = h === "reliable" ? reliable() : h === "flood" ? floodHelp() : h === "map" ? mapView() : h === "mine" ? mineView() : h.startsWith("copy-") ? copyView(h.slice(5)) : r ? river(r) : rivers();
   [["nav-rivers", !["reliable", "map", "flood"].includes(h)], ["nav-flood", h === "flood"], ["nav-map", h === "map"], ["nav-reliable", h === "reliable"]].forEach(([id, on]) => { const a = document.getElementById(id); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const tone = r ? why(r)[0] : ""; document.body.dataset.tone = tone;
   document.querySelector('meta[name="theme-color"]').content = tone === "high" ? "#7d1a11" : "#0b3c4d";
-  document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "reliable" ? "How reliable · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : "Riverwatch NI";
+  document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "reliable" ? "How reliable · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : h === "mine" || h.startsWith("copy-") ? "Back up or move · Riverwatch NI" : "Riverwatch NI";
   const c = document.getElementById("chart");
   if (c) { chartObs.disconnect(); chartObs.observe(c); chart(); }
   const nq = document.getElementById("q");
@@ -727,6 +784,10 @@ function route(keep) {
 view.addEventListener("click", ev => {
   const fav = ev.target.closest("[data-fav]"), rm = ev.target.closest("[data-rm]"), sh = ev.target.closest("[data-share]");
   if (ev.target.closest("[data-near]")) { nearMe(); return; }
+  const ac = ev.target.closest("[data-addcopy]"), say = t => { mineMsg = t; const p = document.getElementById("minemsg"); if (p) p.textContent = t; };
+  if (ac) { const c = unpack(ac.dataset.addcopy); mineMsg = c ? addCopy(c) : ""; history.replaceState(null, "", "#mine"); route(); const h1 = view.querySelector("h1"); h1.tabIndex = -1; h1.focus({preventScroll: true}); return; }
+  if (ev.target.closest("[data-sendcopy]")) { navigator.share({title: "My Riverwatch NI rivers", url: copyLink()}).catch(() => {}); return; }
+  if (ev.target.closest("[data-clipcopy]")) { navigator.clipboard.writeText(copyLink()).then(() => say("Link copied. Paste it into a message or email to yourself."), () => say("Could not copy the link.")); return; }
   const ul = ev.target.closest("[data-uselevel]");
   if (ul) { ul.closest("form").level.value = ul.dataset.uselevel; return; }
   const rr = ev.target.closest("[data-rmrange]");
@@ -748,6 +809,11 @@ view.addEventListener("keydown", ev => {
   picked = Math.max(0, Math.min(last, from + (ev.key === "ArrowRight" ? 1 : -1))); showPoint();
 });
 view.addEventListener("submit", ev => {
+  if (ev.target.id === "bring") {
+    ev.preventDefault(); const i = ev.target.code, v = i.value.trim(), code = (v.match(/copy-([\w-]+)/) || [])[1];
+    if (code && unpack(code)) location.hash = "copy-" + code; else { i.setCustomValidity("That is not a full Riverwatch NI link. Copy it again from the other phone."); i.reportValidity(); }
+    return;
+  }
   const f = ev.target.closest("form.addmark"); if (!f) return;
   ev.preventDefault();
   if (f.classList.contains("rangef")) {
@@ -759,7 +825,7 @@ view.addEventListener("submit", ev => {
   if (!label || !(level >= 0)) return;
   const st = f.dataset.st; marks[st] = [...myMarks({station: st}), {label, level, dir: f.dir.value, todo: f.todo.value.trim()}].slice(0, MAX_MARKS); store.set("rw-marks", marks); route(true); document.getElementById("marks")?.focus({preventScroll: true});
 });
-view.addEventListener("input", ev => ev.target.closest("form.rangef")?.hi.setCustomValidity(""));
+view.addEventListener("input", ev => { ev.target.closest("form.rangef")?.hi.setCustomValidity(""); if (ev.target.id === "paste") ev.target.setCustomValidity(""); });
 // On a new page, put keyboard and screen reader users at its heading
 window.addEventListener("hashchange", () => { route(); const h1 = view.querySelector("h1"); if (h1) { h1.tabIndex = -1; h1.focus({preventScroll: true}); } });
 
@@ -773,7 +839,7 @@ function staleBanner() {
 function redraw() {
   staleBanner();
   const ae = document.activeElement, form = view.querySelector("form.addmark:not(.rangef)"), rf = view.querySelector("form.rangef");
-  if (location.hash === "#map" || (view.contains(ae) && ae.matches("input,select")) || (form && ["label", "level", "todo"].some(k => form[k].value)) || (rf && ["lo", "hi"].some(k => rf[k].value !== rf[k].defaultValue))) return;
+  if (location.hash === "#map" || document.getElementById("paste")?.value || (view.contains(ae) && ae.matches("input,select")) || (form && ["label", "level", "todo"].some(k => form[k].value)) || (rf && ["lo", "hi"].some(k => rf[k].value !== rf[k].defaultValue))) return;
   const open = [...view.querySelectorAll("details")].map(d => d.open), onChart = ae && ae.id === "chart";
   route(true);
   view.querySelectorAll("details").forEach((d, i) => { if (i in open) d.open = open[i]; });
@@ -796,6 +862,8 @@ document.addEventListener("visibilitychange", () => refresh(2));
 window.addEventListener("online", () => refresh(0));
 setInterval(() => refresh(9), 6e5);
 document.getElementById("privacy").hidden = !HOSTED;
+// The Android app names itself as the page's referrer when it opens; the website never shows the testers' line
+document.getElementById("tester").hidden = !document.referrer.startsWith("android-app://io.github.mcneillium.riverwatch");
 route(); staleBanner();
 }
 </script>
