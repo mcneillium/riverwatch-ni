@@ -10,267 +10,249 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="A phone-first river level app for Northern Ireland rivers. It lists each river's current level and status, then shows a chart of the last 48 hours with a shaded 24 hour outlook band, the expected level at 3, 6, 12 and 24 hours, and how reliable the outlook proved in testing. Like a flood or river level checker, with an experimental forecast.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap">
 <style>
 /* VOICE everyday tool, calm and exact, for people who live near rivers
-   IDEA a gauging station's staff gauge: a graduated post in moving water, marks painted on it
-   PICTURE per river, the level drawn as water on a staff gauge with the high mark painted on; in a river, the last 48 hours and the next 24 as a band
-   COLOUR deep river teal band, white ground, water blue, amber for a watch, red for high
-   TYPE Space Grotesk for names and levels, Inter for text
-   LAYOUT laptop: header band, river cards in two columns; phone: one column, chart first under the title */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08161c);--ink:light-dark(#10232b,#e4eef1);--soft:light-dark(#4a5d66,#9fb4bc);--line:light-dark(#dbe4e7,#1d3640);--card:light-dark(#ffffff,#0d222a);--band:#0b3c4d;--water:light-dark(#2b7fb8,#5aa9de);--link:light-dark(#1f6a9c,#5aa9de);--wash:light-dark(#d7ebf6,#123a4d);--watch:light-dark(#9a4f00,#f2b05a);--watchbg:light-dark(#fdf0d8,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f);--mine:light-dark(#6b3fa0,#c7a6f0)}
+   IDEA the river itself: every level is drawn as water filling up towards its high mark
+   PICTURE home, a river running through drumlins under the headline; in a river, the level set huge on teal, or on red when the river is high
+   COLOUR deep river teal, water blue, amber labels for a watch, a red page for high, white cards on a quiet ground
+   TYPE Onest throughout, figures tabular
+   LAYOUT phone: hero then one column; laptop: cards in three columns, a river's chart beside its facts */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f6,#07151b);--ink:light-dark(#0e2029,#e6f0f3);--soft:light-dark(#4a5d66,#a3b8c0);--line:light-dark(#dfe7e9,#1f3a45);--card:light-dark(#ffffff,#0f252e);--band:#0b3c4d;--tone:#0b3c4d;--tone2:#0f5268;--water:light-dark(#2378b3,#5aa9de);--link:light-dark(#1b6496,#6db5e6);--wash:light-dark(#dcecf6,#143d50);--watch:light-dark(#924a00,#f2b05a);--watchbg:light-dark(#fdeed3,#3a2a0e);--high:light-dark(#b42318,#ff8a7a);--highbg:light-dark(#fde4e1,#3d1512);--calm:light-dark(#14653a,#7fd3a0);--calmbg:light-dark(#dff3e7,#10301f);--mine:light-dark(#6b3fa0,#c7a6f0);--focus:light-dark(#0e2029,#f2b05a);--shade:0 1px 2px rgba(14,32,41,.05),0 6px 20px rgba(14,32,41,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tone=high]{--tone:#7d1a11;--tone2:#a82417}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{letter-spacing:-.022em;line-height:1.12;margin:0;font-weight:650;text-wrap:balance}
+p{text-wrap:pretty}
 a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,4vw)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header :focus-visible,.hero :focus-visible{outline-color:#ffc974}
+main h1:focus,#marks:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--tone);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:14px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.brand b{font-weight:650;font-size:18px;letter-spacing:-.015em}
+nav{display:flex;gap:2px}
+nav a{text-decoration:none;font-weight:550;font-size:15px;padding:8px 16px;white-space:nowrap;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;transition:background .15s}
+nav a:hover{background:rgba(255,255,255,.1)}
+nav a[aria-current=page]{background:rgba(255,255,255,.18)}
+nav i{display:none}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:719px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:var(--card);color:var(--soft);gap:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+  nav a,nav a:hover,nav a[aria-current=page]{background:none}
+  nav a{flex:1;flex-direction:column;gap:3px;font-size:13px;line-height:1.2;padding:0;min-height:56px;justify-content:center;border-radius:16px;letter-spacing:-.01em}
+  nav i{display:grid;place-items:center;width:58px;height:32px;border-radius:999px;transition:background .15s}
+  nav a[aria-current=page]{color:var(--ink);font-weight:650}
+  nav a[aria-current=page] i{background:var(--band);color:#fff}
+  nav :focus-visible{outline-color:var(--focus)}
+}
+header,.stale{box-shadow:0 1px 0 var(--tone)}
+.stale{background:var(--tone);padding:2px 0 6px}
+.stale p{margin:0;background:#fdeed3;color:#713a00;font-weight:550;font-size:14px;line-height:1.4;padding:9px 14px;border-radius:12px}
+
+.hero{position:relative;background:linear-gradient(var(--tone),var(--tone2));color:#fff;padding:18px 0 34px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);max-width:19ch}
+.hero p{margin:10px 0 0;color:rgba(255,255,255,.88);max-width:64ch}
+.hero p.asof{color:#ffd596;font-weight:550;font-size:15px}
+.hero.home{padding-bottom:0}
+.scene{display:block;width:100%;height:clamp(120px,15vw,190px);margin-top:-14px}
+.body{padding-top:22px;padding-bottom:44px}
+.home+.body{padding-top:0}
+
+.findrow{position:relative;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:20px;padding:6px 6px 6px 18px;margin:-32px 0 14px;box-shadow:0 2px 4px rgba(14,32,41,.08),0 12px 32px rgba(14,32,41,.14);max-width:620px}
+.findrow:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.findrow>svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round}
+.findrow .find{flex:1}
+.findrow input{width:100%;border:0;background:none;padding:8px 6px;min-height:48px;outline:none}
+.findrow .btn{flex:none;border:0;background:var(--wash);border-radius:14px;min-height:48px}
+input::placeholder{color:var(--soft);opacity:1}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;max-width:100%}
+.msg,.hint{font-size:15px;color:var(--soft);margin:0 0 12px}
+.pills{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,4vw)) 14px;padding:3px max(16px,4vw);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{font-weight:550;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.pill b{font-weight:550;color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--band);color:#fff;box-shadow:none}
+.pill[aria-pressed=true] b{color:#b9d6df}
+.pill.hot:not([aria-pressed=true]),.pill.hot:not([aria-pressed=true]) b{color:var(--high)}
+.sec{font-size:20px;margin:26px 0 12px}
+.empty{padding:28px;border-radius:20px;background:var(--card);color:var(--soft)}
+.welcome{display:flex;align-items:center;gap:12px 20px;border-radius:20px;padding:16px 18px;margin:0 0 6px;background:var(--wash)}
+.welcome p{margin:0;font-size:15px;flex:1}
+.welcome .btn{flex:none;border:0}
+@media (max-width:519px){.welcome{display:block}.welcome .btn{margin-top:12px}.pills{gap:6px}.pill{padding:8px 13px;gap:6px}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.cw{position:relative;display:grid}
+.card{display:flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:var(--shade);text-decoration:none;color:inherit;overflow:hidden;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(14,32,41,.06),0 14px 34px rgba(14,32,41,.12)}
+.card .in{padding:16px 18px 12px;flex:1}
+.card h2{font-size:19px;padding-right:38px}
+.card .river{color:var(--soft);font-size:14px;margin:3px 0 0}
+.lvl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+.big{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1.1;white-space:nowrap}
+.big small{font-size:18px;font-weight:500;letter-spacing:0;color:var(--soft)}
+.chip{display:inline-flex;align-items:center;font-size:14px;font-weight:600;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.s-calm{background:var(--calmbg);color:var(--calm)}.s-watch{background:var(--watchbg);color:var(--watch)}.s-high{background:var(--highbg);color:var(--high)}
+.trend{font-size:14px;font-weight:550;color:var(--soft);white-space:nowrap}
+.trend.up{color:var(--watch)}.trend.down{color:var(--calm)}
+.est{font-size:15px;color:var(--soft);margin-top:4px}.est b{color:var(--ink);font-weight:600;white-space:nowrap}
+.asof{color:var(--watch);font-size:14px;font-weight:600;margin-top:4px}
+.next{font-size:15px;margin-top:6px;line-height:1.4}
+.flow{position:relative;height:72px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.flow em{position:absolute;right:12px;font-style:normal;font-size:13px;font-weight:550;line-height:16px;color:var(--watch);transform:translateY(-110%)}.flow em.lo{transform:translateY(15%)}
+.star{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;cursor:pointer;color:var(--soft);border-radius:50%;display:grid;place-items:center}
+.star svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+[aria-pressed=true]>svg.st{fill:#e69a1f;stroke:#e69a1f}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;min-height:46px;padding:8px 18px;border-radius:14px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--band);color:#fff;box-shadow:none}
+.findrow .btn,.welcome .btn{box-shadow:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.heads{border-radius:20px;padding:16px 18px;margin:0 0 14px;background:var(--watchbg)}
+.heads h2{font-size:18px;margin-bottom:6px}
+.heads ul{margin:0;padding-left:20px}.heads li{margin:4px 0}.heads li.hi{font-weight:600}
+.todo{display:block;font-weight:400}
+
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:550;font-size:15px;text-decoration:none;margin:-10px 0 6px}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hero.one{padding-bottom:64px}
+.hero .sub{margin-top:6px;font-size:15px}
+.one .in{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:10px 48px;margin-top:16px}
+.huge{font-size:clamp(76px,11vw,128px);font-weight:600;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
+.huge small{font-size:.26em;font-weight:500;letter-spacing:0;margin-left:.2em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tags span{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.tags .on{background:#fff;color:var(--tone)}
+[data-tone=watch] .tags .on{background:#ffc974;color:#4a2600}
+.hero .say{font-size:clamp(20px,2.4vw,28px);line-height:1.25;font-weight:600;letter-spacing:-.018em;color:#fff;margin:0;max-width:26ch;text-wrap:balance}
+@media (max-width:719px){.one .in{grid-template-columns:minmax(0,1fr);gap:18px}}
+.one+.body{padding-top:0;margin-top:-38px;position:relative}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"plot room" "plot side" "after side";grid-template-rows:auto auto 1fr;align-items:start}.plot{grid-area:plot}.room{grid-area:room}.side{grid-area:side}.after{grid-area:after}}
+.panel,.rv{border-radius:22px;padding:18px;background:var(--card);box-shadow:var(--shade)}
+.panel h2,.panel h3{font-size:19px;margin-bottom:6px}
+.panel p{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.panel p b{color:var(--ink)}
+.side{display:grid;gap:14px}
+.track{position:relative;height:16px;border-radius:8px;background:var(--wash);margin:12px 0 14px}
+.track .fill{height:100%;border-radius:8px;background:var(--water)}
+.track .tick{position:absolute;top:-5px;width:4px;height:26px;border-radius:2px;box-shadow:0 0 0 2px var(--card);transform:translateX(-50%)}
+.fig{position:relative;height:clamp(270px,34vw,380px);margin:0 -6px;border-radius:14px;touch-action:pan-y;cursor:crosshair}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px Onest,system-ui,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.fig .lab-now{fill:var(--ink);font-weight:650}
+.fig .lab-high{fill:var(--watch);font-weight:650}
+.panel .readout{min-height:44px;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.panel .readout.idle{color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:12px 0 0}
+.key i{display:inline-block;width:18px;height:10px;border-radius:5px;margin-right:7px;vertical-align:middle}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.tile{border-radius:16px;padding:12px 4px;background:var(--bg);text-align:center}
+.tile .h{font-size:13px;color:var(--soft);line-height:1.35}.tile .h b{color:var(--ink);font-weight:600;font-size:14px}
+.tile .m{font-size:clamp(18px,2.2vw,25px);font-weight:600;letter-spacing:-.03em;white-space:nowrap;margin:6px 0 2px}
+.tile .r,.tile .w{font-size:13px;color:var(--soft);white-space:nowrap;letter-spacing:-.01em}
+.tile.warn{background:var(--watchbg)}.tile.warn .r{color:var(--watch);font-weight:600}
+.tile .w{color:var(--link);margin-top:4px}.tile .w.dry{color:var(--soft)}
+.tile.gone .m,.tile.gone .r,.tile.gone .w,.tile.gone .h b{color:var(--soft);font-weight:500}
+@media(max-width:480px){.tiles{margin:18px -10px 0;gap:5px}.tile{padding:12px 0}}
+@media(max-width:350px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.links,.mk,.sc,.pf{list-style:none;margin:8px 0 0;padding:0}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0;text-decoration:none;font-size:15px}
+.links li+li,.mk li+li,.sc li+li,.facts div+div{border-top:1px solid var(--line)}
+.links a b{display:block;color:var(--link);font-weight:600}.links a small{font-size:14px;color:var(--soft)}
+.links a>span:last-child{flex:none;font-weight:600;font-size:17px}
+.mk li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;font-size:15px}
+.mk i{display:inline-block;width:16px;border-top:3px dashed var(--mine);margin-right:8px;vertical-align:middle}
+.addmark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.addmark label{font-size:14px;font-weight:550;color:var(--soft);display:grid;gap:5px}
+.addmark input,.addmark select{color:var(--ink);font-weight:400;font-size:16px;width:100%}
+.addmark .wide{grid-column:1/-1}
+.sc li{padding:12px 0;font-size:15px}
+.sc .v{font-weight:600}.sc .ok{color:var(--calm)}.sc .no{color:var(--high)}
+.pf li{margin:12px 0;font-size:15px}
+.pf .lab{display:flex;justify-content:space-between;gap:10px}
+.pf .bar{height:12px;border-radius:6px;background:var(--wash);margin-top:5px;overflow:hidden}
+.pf .bar i{display:block;height:100%;border-radius:6px;background:var(--soft)}
+.pf .now .bar i{background:var(--water)}.pf .tom .bar i{background:var(--watch)}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:15px}
+.facts b{white-space:nowrap;flex:none;font-weight:600}.facts b.many{white-space:normal;text-align:right;flex:0 1 auto}
+.fold{border-radius:20px;background:var(--card);box-shadow:var(--shade);margin-top:10px}
+.panel .fold{background:var(--bg);box-shadow:none;border-radius:16px;margin-top:14px}
+.panel .fold input,.panel .fold select{background:var(--card)}
+.fold>summary{list-style:none;cursor:pointer;min-height:60px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:17px;line-height:1.25;border-radius:20px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+.fold[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.fold>summary small{margin-left:auto;font-weight:500;font-size:14px;color:var(--soft);text-align:right}
+.fold>div{padding:0 18px 18px}
+.fold p{font-size:15px;color:var(--soft);margin:6px 0 0}
+.after .fold:first-child{margin-top:0}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+
+.help{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){.help{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.help .full{grid-column:1/-1}}
+.hero+.body.up{margin-top:-30px;padding-top:0;position:relative}
+.hero.tuck{padding-bottom:56px}
+.calls{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.call{display:flex;align-items:center;gap:14px;min-height:88px;padding:16px 20px;border-radius:22px;text-decoration:none;background:var(--card);box-shadow:0 2px 4px rgba(14,32,41,.08),0 12px 32px rgba(14,32,41,.12)}
+.call.sos{background:#b42318;color:#fff}
+.call span{flex:1;font-weight:600;font-size:17px;line-height:1.3}.call small{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.call b{flex:none;font-weight:650;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.call.sos b{font-size:34px}
+.help ul{margin:8px 0 0;padding-left:20px}.help li{margin:9px 0}
+.help li::marker{color:var(--water)}
+.panel.money{background:var(--calmbg)}.panel.money p{color:var(--ink)}
+.help .nums{list-style:none;padding:0}.help .nums li{margin:0}
+.nums a{display:flex;justify-content:space-between;gap:12px;min-height:54px;align-items:center;text-decoration:none}
+.nums li+li a{border-top:1px solid var(--line)}
+.nums b{color:var(--link);white-space:nowrap;flex:none;font-weight:600}
+.mapbox{height:min(66vh,620px);min-height:340px;border-radius:22px;overflow:hidden;background:var(--wash);box-shadow:0 2px 4px rgba(14,32,41,.08),0 12px 32px rgba(14,32,41,.14)}
+.leaflet-container{font-family:inherit}
+.leaflet-popup-content a{color:#1b64be;font-weight:600}
+
+.rv h2{font-size:21px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin-bottom:6px}
+.stat{border-radius:16px;background:var(--wash);padding:14px 16px}
+.stat .n{font-weight:600;font-size:32px;letter-spacing:-.035em;line-height:1.15}
+.stat .t{font-size:14px;color:var(--soft);margin-top:4px}
+.folds{display:grid;gap:0 14px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:550;color:var(--soft);font-size:13px;white-space:normal;vertical-align:bottom}
+.cant{columns:2 18em;gap:28px;margin:4px 0 0;padding-left:20px}
+.cant li{margin-bottom:8px;break-inside:avoid}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 4px}}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 40px;padding-top:22px;padding-bottom:28px}
+footer p{margin:0}footer b{color:var(--ink)}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--band);color:#eaf4f7}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:16px;padding-bottom:16px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand b{font:700 20px "Space Grotesk",sans-serif;letter-spacing:-.01em}
-nav{display:flex;gap:4px}
-nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;white-space:nowrap;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
-nav a[aria-current=page]{background:#eaf4f7;color:var(--band)}
-nav a:focus-visible,.card:focus-visible,.back:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:none}
-@media (max-width:719px){
-  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-  header .wrap{padding-top:12px;padding-bottom:12px}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:var(--band);color:#eaf4f7;justify-content:space-around;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.12)}
-  nav svg{display:block}
-  nav a{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;border-radius:14px;min-height:54px;justify-content:center;opacity:.78}
-  nav a[aria-current=page]{background:rgba(234,244,247,.16);color:#fff;opacity:1}
-}
-.stale{background:var(--watchbg);color:var(--watch);font-weight:600;font-size:14px;padding:10px max(16px,4vw);text-align:center}
-</style>
 <header>
 <div class="wrap">
 <a class="brand" href="#rivers"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="12" y="2" width="6" height="26" rx="1.5" fill="#eaf4f7"/><path d="M12 7h3M12 12h4M12 17h3M12 22h4" stroke="#0b3c4d" stroke-width="1.6"/><path d="M1 20c4-3 8 3 14 0s10 3 14 0v10H1z" fill="#5aa9de"/></svg><b>Riverwatch NI</b></a>
-<nav aria-label="Main"><a href="#rivers" id="nav-rivers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 14c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 20c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5"/></svg>Rivers</a><a href="#map" id="nav-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Map</a><a href="#flood" id="nav-flood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V15M18 9.500V15M2 19c3-2.500 5 2.500 8 0s5 2.500 8 0 3-1 4-.5"/></svg>Flood help</a><a href="#reliable" id="nav-reliable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>How reliable</span></a></nav>
+<nav aria-label="Main"><a href="#rivers" id="nav-rivers"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 14c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5M2 20c3-2.5 5 2.5 8 0s5 2.5 8 0 3-1 4-.5"/></svg></i>Rivers</a><a href="#map" id="nav-map"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></i>Map</a><a href="#flood" id="nav-flood"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V15M18 9.500V15M2 19c3-2.500 5 2.500 8 0s5 2.500 8 0 3-1 4-.5"/></svg></i>Flood help</a><a href="#reliable" id="nav-reliable"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span>How reliable</span></a></nav>
 </div>
 </header>
-<div id="stale" class="stale" hidden></div>
+<div id="stale" class="stale" role="region" aria-label="Age of the readings" hidden></div>
 
-<style>
-main.wrap{padding-top:28px;padding-bottom:40px}
-.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin-bottom:20px}
-.lead h1{font-size:clamp(32px,5vw,44px)}
-.lead p{margin:0;color:var(--soft);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
-.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--water);transform:translateY(-1px)}
-.card h2{font-size:21px}
-.card .river{color:var(--soft);font-size:14px;margin:2px 0 10px}
-.row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
-.big{font-size:40px;font-weight:600;white-space:nowrap}
-.big small{font-size:18px;font-weight:500;color:var(--soft)}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;white-space:nowrap}
-.s-calm{background:var(--calmbg);color:var(--calm)}.s-watch{background:var(--watchbg);color:var(--watch)}.s-high{background:var(--highbg);color:var(--high)}
-.asof,.lead p.asof{color:var(--watch);font-size:14px;font-weight:600;margin-top:2px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-main h1:focus,#marks:focus{outline:none}
-.est{font-size:15px;margin-top:4px}.est b{font-weight:600;white-space:nowrap}
-.next{font-size:15px;color:var(--soft);margin-top:6px}
-.next b{color:var(--ink);font-weight:600;white-space:nowrap}
-.staff{height:150px}
-.staff svg{width:64px;height:150px;display:block}
-.card{grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 16px}
-.card h2{font-size:19px;padding-right:32px}
-.card .river{margin:2px 0 6px}
-.card .big{font-size:30px}.card .big small{font-size:15px}
-.card .next{margin-top:4px;color:var(--ink)}
-.card .staff,.card .staff svg{height:104px}
-.card .staff svg{width:44px}
-.lvl{align-items:center}
-.lead h1{font-size:clamp(26px,4.4vw,38px);text-wrap:balance;max-width:22ch}
-.lead{display:block}.lead p{margin-top:8px}
-.findrow{display:grid;grid-template-columns:minmax(0,420px) auto;justify-content:start;align-items:end;gap:8px;margin:0 0 14px}
-.findrow .find{margin:0}.findrow .find input{width:100%}
-.msg{font-size:14px;color:var(--soft);margin:-4px 0 12px}
-.stale a{color:inherit}
-.answer{border-radius:16px;padding:16px 18px;margin:0 0 14px;background:var(--wash)}
-.answer.watch{background:var(--watchbg)}.answer.high{background:var(--highbg)}
-.answer b{display:block;font:600 21px/1.25 "Space Grotesk",sans-serif;letter-spacing:-.01em;text-wrap:balance}
-.answer p{margin:8px 0 0;font-size:15px}
-.tile.gone{opacity:.5}
-.todo{display:block;font-weight:400}
-.fold{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:12px}
-.fold>summary{list-style:none;cursor:pointer;min-height:56px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 17px/1.25 "Space Grotesk",sans-serif;border-radius:16px}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0}
-.fold[open]>summary::after{transform:rotate(225deg);margin-top:4px}
-.fold>summary small{margin-left:auto;font:500 14px Inter,sans-serif;color:var(--soft);text-align:right}
-.fold>summary:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-.fold>div{padding:0 18px 16px}
-.fold .facts{border:0;padding:0}
-.fold p{font-size:15px;color:var(--soft);margin:6px 0 0}
-.help{max-width:720px}
-.help h1{font-size:clamp(30px,5vw,44px);margin-bottom:8px}
-.help h2{font-size:22px;margin:28px 0 8px}
-.help .intro{color:var(--soft);margin:0 0 18px}
-.call{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:14px 18px;border-radius:16px;margin-bottom:10px;text-decoration:none;background:var(--band);color:#eaf4f7}
-.call.sos{background:#b42318;color:#fff}
-.call span{font-weight:600;font-size:16px;line-height:1.35}.call small{display:block;font-weight:400;font-size:14px}
-.call span{flex:1}.call b{flex:none;font:600 19px "Space Grotesk",sans-serif;white-space:nowrap}
-.call:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-.help ul{margin:0;padding-left:20px}.help li{margin:7px 0}
-.money{border-radius:16px;padding:16px 18px;background:var(--calmbg)}
-.money p{margin:6px 0 0}
-.nums{list-style:none;padding:0!important}
-.nums a{display:flex;justify-content:space-between;gap:12px;min-height:48px;align-items:center;border-bottom:1px solid var(--line);text-decoration:none}
-.nums b{color:var(--link);white-space:nowrap;flex:none}
-@media(max-width:520px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{padding:10px 2px}.tile .m{font-size:18px}.tile .h,.tile .r{font-size:12px}}
-.pills{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*max(16px,4vw)) 16px;padding:2px max(16px,4vw);scrollbar-width:none}
-.pills::-webkit-scrollbar{display:none}
-.pill{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
-.pill b{font:600 14px "Space Grotesk",sans-serif;color:var(--soft)}
-.pill[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#eaf4f7}
-.pill[aria-pressed=true] b{color:#b9d6df}
-.pill.hot:not([aria-pressed=true]){border-color:var(--high);color:var(--high)}.pill.hot:not([aria-pressed=true]) b{color:var(--high)}
-.pill:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-.trend{font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
-.trend.up{color:var(--watch)}.trend.down{color:var(--calm)}
-.lvl{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
-.spark{grid-column:1/-1;height:40px;margin-top:-4px}
-.spark svg{width:100%;height:40px;display:block;overflow:visible}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);margin:0 0 14px;overflow:hidden}
-.trio div{padding:14px 12px}
-.trio div+div{border-left:1px solid var(--line)}
-.trio span{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
-.trio b{font:600 clamp(16px,5.2vw,26px) "Space Grotesk",sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.trio small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
-.trio div:last-child b{white-space:normal;font-size:clamp(16px,5vw,26px);line-height:1.15;display:block}
-.trio .t-high b{color:var(--high)}.trio .t-watch b{color:var(--watch)}
-.room{margin:0 0 16px}
-.room .track{position:relative;height:12px;border-radius:6px;background:var(--wash);overflow:visible}
-.room .fill{height:100%;border-radius:6px;background:var(--water)}
-.room .tick{position:absolute;top:-4px;width:3px;height:20px;border-radius:2px}
-.room p{margin:8px 0 0;font-size:15px;color:var(--soft)}
-.room p b{color:var(--ink)}
-.empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--soft)}
-.cw{position:relative}
-.cw .card .row{padding-right:34px}
-.star{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;color:var(--soft);border-radius:50%}
-.star[aria-pressed=true]{color:var(--watch)}
-.star:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-.find{display:block;margin:0 0 18px}
-.find span{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:6px}
-input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;max-width:100%}
-.find input{width:min(100%,420px)}
-.sec{font:600 14px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:22px 0 10px}
-.hint{font-size:14px;color:var(--soft);margin:-4px 0 12px}
-.heads{border-radius:16px;padding:14px 18px;margin:0 0 18px;background:var(--watchbg);color:var(--ink)}
-.heads h2{font-size:18px;margin-bottom:6px}
-.heads ul{margin:0;padding-left:20px}
-.heads li{margin:4px 0}
-.heads li.hi{font-weight:600}
-.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--band);color:#eaf4f7;border-color:var(--band)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
-.panel h3{font-size:19px;margin-bottom:6px}
-.panel p{margin:6px 0 0;font-size:15px;color:var(--soft)}
-.mk{list-style:none;margin:10px 0;padding:0}
-.mk li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.mk i{display:inline-block;width:16px;border-top:3px dashed var(--mine);margin-right:8px;vertical-align:middle}
-.addmark{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
-.addmark label{font-size:13px;font-weight:600;color:var(--soft);display:grid;gap:4px}
-.addmark .wide{grid-column:1/-1}
-.sc{list-style:none;margin:10px 0 0;padding:0}
-.sc li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.sc li:last-child,.mk li:last-child{border-bottom:0}
-.sc .v{font-weight:600}.sc .ok{color:var(--calm)}.sc .no{color:var(--high)}
-.pf{list-style:none;margin:12px 0 0;padding:0}
-.pf li{margin:10px 0;font-size:15px}
-.pf .lab{display:flex;justify-content:space-between;gap:10px}
-.pf .bar{height:10px;border-radius:5px;background:var(--wash);margin-top:4px;overflow:hidden}
-.pf .bar i{display:block;height:100%;border-radius:5px;background:var(--soft)}
-.pf .now .bar i{background:var(--water)}.pf .tom .bar i{background:var(--watch)}
-.welcome{border-radius:16px;padding:18px;margin:0 0 18px;background:var(--band);color:#eaf4f7}
-.welcome h2{font-size:20px;margin-bottom:8px;color:#fff}
-.welcome ol{margin:0 0 14px;padding-left:22px}.welcome li{margin:5px 0}
-.welcome .btn{background:#eaf4f7;color:#0b3c4d;border-color:#eaf4f7}
-.mapbox{height:min(70vh,580px);min-height:340px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--wash)}
-.leaflet-popup-content a{color:#1b64be;font-weight:600}
-</style>
-<main class="wrap" id="view"></main>
+<main id="view"></main>
 
-<style>
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--link);text-decoration:none;margin-bottom:6px}
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
-.top h1{font-size:clamp(30px,5vw,44px)}
-.top .sub{color:var(--soft);margin-top:4px;font-size:15px}
-.fig{position:relative;height:clamp(260px,38vw,360px);border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.fig{touch-action:pan-y;cursor:crosshair}
-.fig:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-.fig .lab-now{fill:var(--ink);font-weight:600}
-.fig .lab-high{fill:var(--watch);font-weight:600}
-.readout{min-height:24px;margin:10px 2px 0;font-size:15px}
-.readout b{font-weight:600}
-.readout.idle{color:var(--soft)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:10px 2px 18px}
-.key i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);text-align:center}
-.tile .h{font-size:13px;color:var(--soft)}
-.tile .m{font:600 22px "Space Grotesk",sans-serif;white-space:nowrap}
-.tile .r{font-size:13px;color:var(--soft);white-space:nowrap}
-.tile.warn .r{color:var(--watch);font-weight:600}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.box{border-radius:16px;padding:18px;background:var(--wash)}
-.box.watch{background:var(--watchbg)}
-.box.high{background:var(--highbg)}
-.box h3{font-size:19px;margin-bottom:6px}
-.box p{margin:6px 0 0}
-.facts{border:1px solid var(--line);border-radius:16px;padding:6px 18px}
-.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.facts div:last-child{border-bottom:0}
-.facts b{white-space:nowrap;flex:none}.facts b.many{white-space:normal;text-align:right;flex:0 1 auto}
-.tile .w{font-size:13px;color:var(--link);white-space:nowrap;margin-top:4px}.tile .w.dry{color:var(--soft)}
-.links{list-style:none;margin:8px 0 0;padding:0}.links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;text-decoration:none;font-size:15px}
-.links li+li{border-top:1px solid var(--line)}.links a b{display:block;color:var(--link);font-weight:600}.links a small{font-size:14px;color:var(--soft)}
-.links a>span:last-child{flex:none;font:600 17px "Space Grotesk",sans-serif}
-.links a:focus-visible{outline:3px solid #f2b05a;outline-offset:2px}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.big{font-size:34px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{padding:10px 2px}.tile .m{font-size:18px}.tile .h,.tile .r{font-size:12px}}
-</style>
 
-<style>
-.rel h1{font-size:clamp(30px,5vw,44px);margin-bottom:8px}
-.rel .intro{color:var(--soft);max-width:68ch;margin:0 0 22px}
-.rv{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;background:var(--card)}
-.rv h2{font-size:22px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:14px}
-.stat{border-radius:12px;background:var(--wash);padding:12px 14px}
-.stat .n{font:600 28px "Space Grotesk",sans-serif}
-.stat .t{font-size:14px;color:var(--soft)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-weight:600;color:var(--soft);font-size:13px}
-.note{font-size:14px;color:var(--soft);margin:10px 0 0}
-.cant{columns:2 18em;gap:28px;margin:4px 0 0;padding-left:20px}
-.cant li{margin-bottom:6px;break-inside:avoid}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
-</style>
 
-<style>
-footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
-footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;padding-top:20px;padding-bottom:28px}
-footer p{margin:0}
-footer b{color:var(--ink)}
-@media(max-width:700px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
-</style>
 <footer><div class="wrap">
 <p><b>Experimental outlook, not a flood warning.</b> Readings are provisional and can be revised. Do not rely on this page for safety decisions. For flooding, call the Flooding Incident Line on <b>0300 2000 100</b>; in an emergency call 999.</p>
 <p id="credit">Contains DfI Rivers data, Open Government Licence v3.0. Weather data by Open-Meteo.com (CC BY 4.0), from Met Office and ECMWF models. Independent project, not run by DfI Rivers.<span id="privacy" hidden> <a href="privacy.html">Privacy</a> ·</span> <a href="https://github.com/mcneillium/riverwatch-ni/issues">Report a problem with the app</a> (public, needs a GitHub account).</p>
@@ -387,15 +369,17 @@ function trend(r) {
   if (Math.abs(cm) < 2) return {cls: "", arrow: "→", word: "Steady", text: "Steady over 3 h"};
   return cm > 0 ? {cls: "up", arrow: "↑", word: "Rising", text: `Up ${cm} cm in 3 h`} : {cls: "down", arrow: "↓", word: "Falling", text: `Down ${-cm} cm in 3 h`};
 }
-function spark(r) {
-  const h = (r.last_48h || []).filter(p => p.level_m != null); if (h.length < 4) return "";
-  const out = r.outlook, vals = [...h.map(p => p.level_m), ...out.map(o => o.mid), r.level_m];
-  let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 0.1) { const m = (hi + lo) / 2; lo = m - 0.05; hi = m + 0.05; }
-  const W = 300, H = 40, n = h.length, x = t => (t / (n - 1 + 24)) * W, y = v => 4 + (1 - (v - lo) / (hi - lo)) * (H - 8);
-  const past = h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.level_m).toFixed(1)}`).join("");
-  const fut = `M${x(n - 1).toFixed(1)} ${y(r.level_m).toFixed(1)}` + out.map(o => `L${x(n - 1 + o.hours_ahead).toFixed(1)} ${y(o.mid).toFixed(1)}`).join("");
-  const hm = r.high_mark_m > lo && r.high_mark_m < hi ? `<path d="M0 ${y(r.high_mark_m).toFixed(1)}H${W}" stroke="var(--watch)" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>` : "";
-  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${hm}<path d="${past}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${fut}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="M${x(n - 1).toFixed(1)} ${y(r.level_m).toFixed(1)}h0" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>`;
+// The level as water, from zero up past the very high mark, so a card shows how full the river is: 48 hours measured, then 24 most likely
+function flow(r) {
+  let h = (r.last_48h || []).filter(p => p.level_m != null).map(p => p.level_m); if (h.length < 2) h = [r.level_m, r.level_m];
+  const f = [r.level_m, ...r.outlook.map(o => o.mid)], top = Math.max(r.very_high_mark_m, ...h, ...f) * 1.06, W = 300, H = 72, n = h.length;
+  const x = t => (t / (n - 1 + 24) * W).toFixed(1), y = v => ((1 - Math.max(0, v) / top) * H).toFixed(1);
+  const past = h.map((v, i) => `${i ? "L" : "M"}${x(i)} ${y(v)}`).join(""), xs = [0, ...r.outlook.map(o => o.hours_ahead)], fut = f.map((v, i) => `${i ? "L" : "M"}${x(n - 1 + xs[i])} ${y(v)}`).join("");
+  const line = 'fill="none" stroke="var(--water)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"', end = x(n - 1 + xs[xs.length - 1]);
+  return `<div class="flow" role="img" aria-label="Level ${esc(m2(r.level_m))} metres; high mark ${esc(m2(r.high_mark_m))} metres"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <path d="${past}V${H}H0z" fill="var(--water)" opacity=".34"/><path d="${fut}L${end} ${H}H${x(n - 1)}z" fill="var(--water)" opacity=".16"/>
+    <path d="M0 ${y(r.high_mark_m)}H${W}" stroke="var(--watch)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <path d="${past}" ${line}/><path d="${fut}" ${line} stroke-dasharray="5 4"/></svg><em${f[f.length - 1] > r.high_mark_m ? ' class="lo"' : ""} style="top:${(y(r.high_mark_m) / H * 100).toFixed(1)}%">High ${esc(m2(r.high_mark_m))} m</em></div>`;
 }
 const RANK = {"very high": 0, "high": 1, "rise possible": 2, "rising": 3, "steady": 4, "falling": 5};
 const concern = (a, b) => (RANK[a.status] ?? 4) - (RANK[b.status] ?? 4) || b.level_m / b.high_mark_m - a.level_m / a.high_mark_m;
@@ -404,29 +388,17 @@ let flt = "all";
 const chip = r => { const [t, c] = STATUS[r.status] || [r.status, "s-calm"]; return `<span class="chip ${c}">${esc(t)}</span>`; };
 const day = r => r.outlook.find(o => o.hours_ahead === 24) || r.outlook[r.outlook.length - 1];
 
-function staff(r) {
-  const top = Math.max(r.very_high_mark_m, r.level_m, day(r).high) * 1.08, H = 150, y = v => H - 8 - (v / top) * (H - 16);
-  const ticks = [];
-  for (let v = 0; v <= top; v += top > 3 ? 0.5 : 0.25) ticks.push(`<path d="M22 ${y(v).toFixed(1)}h${Math.round(v * 100) % 100 === 0 ? 12 : 7}" stroke="#0b3c4d" stroke-width="1.4"/>`);
-  return `<svg viewBox="0 0 64 ${H}" role="img" aria-label="Level ${m2(r.level_m)} metres; high mark ${m2(r.high_mark_m)} metres">
-    <rect x="20" y="4" width="22" height="${H - 8}" rx="3" fill="#f4f1e8" stroke="#c9c2ad"/>${ticks.join("")}
-    <path d="M14 ${y(r.high_mark_m)}h36" stroke="var(--watch)" stroke-width="2.5"/>
-    <path d="M14 ${y(r.very_high_mark_m)}h36" stroke="var(--high)" stroke-width="2.5"/>
-    <path d="M0 ${y(r.level_m)} q8 -4 16 0 t16 0 t16 0 t16 0 V${H} H0z" fill="var(--water)" opacity=".85"/>
-  </svg>`;
-}
-
+const STAR = `<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.900l-5.500 3 1.200-6.100L3.200 9.600l6.100-.8z"/></svg>`;
 const card = r => { const f = isFav(r), t = meta(r).town, km = kmTo(r), t3 = trend(r), e = nowEst(r); return `
   <div class="cw"><a class="card" href="#river-${esc(slug(r))}">
-      <div class="staff">${staff(r)}</div>
-      <div><h2>${esc(name(r))}</h2>
+      <div class="in"><h2>${esc(name(r))}</h2>
         <div class="river">${t ? `Near ${esc(t)}` : ""}${km != null ? `, ${esc(kmText(km))} from you` : ""}</div>
         <div class="lvl"><span class="big">${esc(m2(r.level_m))}<small> m</small></span>${chip(r)}${dated(r) ? `<span class="trend">at ${esc(readAt(r))}</span>` : `<span class="trend ${t3.cls}">${t3.arrow} ${esc(t3.text)}</span>`}</div>
         ${e ? `<div class="est">About <b>${esc(m2(e.mid))} m</b> now, by the outlook</div>` : ""}
         ${behind(r) ? `<div class="asof">Last read ${esc(when({uk_time: r.reading_uk_time}))}</div>` : ""}
         <div class="next">${esc(answer(r).text)}</div>
-      </div>${spark(r)}</a>
-    <button class="star" data-fav="${esc(r.station)}" aria-pressed="${f}" aria-label="${f ? "Remove" : "Add"} ${esc(name(r))} ${f ? "from" : "to"} my rivers">${f ? "★" : "☆"}</button></div>`; };
+      </div>${flow(r)}</a>
+    <button class="star" data-fav="${esc(r.station)}" aria-pressed="${f}" aria-label="${f ? "Remove" : "Add"} ${esc(name(r))} ${f ? "from" : "to"} my rivers">${STAR}</button></div>`; };
 
 function listHtml(q) {
   q = (q || "").trim().toLowerCase();
@@ -457,51 +429,49 @@ function lagNote() {
 function rivers() {
   if (!DATA.length) return `<div class="empty">No outlooks yet. Run <code>python outlook.py now Newforge Kilmore_Bridge</code> to fill this page.</div>`;
   const newestReading = DATA.map(r => r.reading_uk_time).sort().pop();
-  return `<div class="lead"><h1>${esc(headline())}</h1><p>${DATA.some(behind) ? `${DATA.filter(r => !behind(r)).length} of ${DATA.length}` : DATA.length} rivers, read at ${esc(hhmm(newestReading))} ${esc(dayLabel(newestReading))}.</p>${lagNote()}</div>
-  ${headsHtml(DATA.flatMap(headsUp))}
-  ${!favs.length && !store.get("rw-welcomed", false) ? `<div class="welcome"><h2>Welcome to Riverwatch NI</h2>
-    <ol><li><b>Find your river</b> by name or town, and tap its star.</li><li><b>Add your own mark</b> on its page, such as the level where your path floods.</li><li><b>Check back</b>: the app tells you when the outlook reaches your mark.</li></ol>
-    <p style="margin:0 0 14px">It is an experimental outlook, not a flood warning, and it shows how right it has been.</p><button class="btn" data-welcome>Got it</button></div>` : ""}
-  <div class="findrow"><label class="find"><span>Find a river or town</span><input id="q" type="search" placeholder="Lagan, Omagh" autocomplete="off"></label><button class="btn" data-near aria-pressed="${!!here}">${here ? "Clear" : "Near me"}</button></div>
+  return `<section class="hero home"><div class="wrap"><h1>${esc(headline())}</h1><p>${DATA.some(behind) ? `${DATA.filter(r => !behind(r)).length} of ${DATA.length}` : DATA.length} rivers, read at ${esc(hhmm(newestReading))} ${esc(dayLabel(newestReading))}.</p>${lagNote()}</div><svg class="scene" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 96C120 40 220 44 340 86S560 34 700 62s200 40 300 8 150-22 200-6v126H0z" fill="#1c6a80"/><path d="M0 122c90-34 210-30 320 2s210-30 340-22 190 34 300 14 170-24 240-10v84H0z" fill="#2a8093"/><path d="M0 142c140-14 260 10 400 4s260-18 420-6 260 8 380-6v56H0z" fill="#5aa9de"/><g transform="translate(205)"><rect x="592" y="62" width="16" height="110" rx="3" fill="#f6faf9"/><path d="M592 78h8M592 92h12M592 106h8M592 120h12M592 134h8" stroke="#0b3c4d" stroke-width="2.500"/><path d="M588 98h24" stroke="#ffb547" stroke-width="4"/></g><path d="M0 158c100-12 200 8 300 0s200-10 300 0 200 8 300 0 200-8 300 0v32H0z" fill="#2f86c2"/></svg></section><div class="wrap body">
+  <div class="findrow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><label class="find"><span class="vh">Find a river or town</span><input id="q" type="search" placeholder="Find a river or town" autocomplete="off"></label><button class="btn" data-near aria-pressed="${!!here}">${here ? "Clear" : "Near me"}</button></div>
   ${hereMsg ? `<p class="msg" role="status">${esc(hereMsg)}</p>` : ""}
   <div class="pills" role="group" aria-label="Show">${[["all", "All"], ["high", "High"], ["rising", "Rising"], ["mine", "My rivers"]].map(([k, lab]) => { const n = DATA.filter(FILTERS[k]).length; return `<button class="pill${k === "high" && n ? " hot" : ""}" data-flt="${k}" aria-pressed="${flt === k}">${lab} <b>${n}</b></button>`; }).join("")}</div>
+  ${headsHtml(DATA.flatMap(headsUp))}
+  ${!favs.length && !store.get("rw-welcomed", false) ? `<div class="welcome"><p><b>New here?</b> Star your river, then add your own mark on its page, such as the level where your path floods. The app tells you when the outlook reaches it. It is experimental, not a flood warning.</p><button class="btn" data-welcome>Got it</button></div>` : ""}
   <p id="found" class="vh" role="status"></p>
-  <div id="list">${listHtml("")}</div>`;
+  <div id="list">${listHtml("")}</div></div>`;
 }
 
 function floodHelp() {
   const tel = (n, lab) => `<li><a href="tel:${n.replace(/ /g, "")}"><span>${lab}</span><b>${n}</b></a></li>`;
-  return `<div class="help"><h1>If it floods</h1>
-  <p class="intro">Advice from nidirect, the Environment Agency and NI councils, in short. It works without signal once the app has been opened.</p>
+  return `<section class="hero tuck"><div class="wrap"><h1>If it floods</h1>
+  <p>Advice from nidirect, the Environment Agency and NI councils, in short. It works without signal once the app has been opened.</p></div></section>
+  <div class="wrap body up"><div class="help"><div class="calls full">
   <a class="call sos" href="tel:999"><span>Someone is in danger<small>Police, fire, ambulance, coastguard</small></span><b>999</b></a>
-  <a class="call" href="tel:03002000100"><span>Report flooding<small>Flooding Incident Line, day and night</small></span><b>0300 2000 100</b></a>
-  <h2>When the river is rising</h2><ul>
+  <a class="call" href="tel:03002000100"><span>Report flooding<small>Flooding Incident Line, day and night</small></span><b>0300 2000 100</b></a></div>
+  <section class="panel"><h2>When the river is rising</h2><ul>
     <li>Move the car, pets, livestock and anything you value to higher ground.</li>
     <li>Put floodboards, sandbags or airbrick covers in place if you have them.</li>
     <li>Know where your electricity and gas switch off.</li>
     <li>Pack medicines, a torch, a phone charger, warm waterproof clothes, water, and your insurance papers.</li>
-    <li>Agree where your household will meet if you get separated, and check on neighbours.</li></ul>
-  <h2>If water is coming in</h2><ul>
+    <li>Agree where your household will meet if you get separated, and check on neighbours.</li></ul></section>
+  <section class="panel"><h2>If water is coming in</h2><ul>
     <li>Turn off gas, electricity and water if it is safe. Never touch a switch while standing in water.</li>
     <li>Get people and pets upstairs or to higher ground, and leave if the emergency services tell you to.</li>
-    <li>Do not walk or drive through flood water. 30 cm of fast water can move a car, and it hides open manholes and sewage.</li></ul>
-  <h2>Afterwards</h2>
-  <div class="money"><b>You may be able to get £1,000</b><p>Councils can pay householders £1,000 when heavy rain has flooded inside their home and the emergency scheme is running. Tell your council quickly: councils set a limit of 7 days. They will inspect the damage first.</p></div>
-  <ul style="margin-top:12px">
+    <li>Do not walk or drive through flood water. 30 cm of fast water can move a car, and it hides open manholes and sewage.</li></ul></section>
+  <section class="panel money full"><h2>You may be able to get £1,000</h2><p>Councils can pay householders £1,000 when heavy rain has flooded inside their home and the emergency scheme is running. Tell your council quickly: councils set a limit of 7 days. They will inspect the damage first.</p></section>
+  <section class="panel"><h2>Afterwards</h2><ul>
     <li>Take photos before you clear up, and ring your insurer before throwing things out.</li>
     <li>Have a qualified electrician and a Gas Safe engineer check things before you switch back on.</li>
-    <li>Wear gloves and a mask, cover cuts, and wash your hands. Flood water is often dirty.</li></ul>
-  <h2>Other numbers</h2><ul class="nums">${tel("03457 643 643", "Power cuts, NIE Networks")}${tel("03457 440 088", "NI Water")}${tel("0800 002 001", "Smell of gas")}</ul>
-  <h2>Official pages</h2><ul>
+    <li>Wear gloves and a mask, cover cuts, and wash your hands. Flood water is often dirty.</li></ul></section>
+  <section class="panel"><h2>Other numbers</h2><ul class="nums">${tel("03457 643 643", "Power cuts, NIE Networks")}${tel("03457 440 088", "NI Water")}${tel("0800 002 001", "Smell of gas")}</ul>
+  <h2 style="margin-top:20px">Official pages</h2><ul>
     <li><a href="https://www.nidirect.gov.uk/flooding">Flooding advice on nidirect</a></li>
-    <li><a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI Rivers live water levels</a></li></ul>
-  <p class="note">Last checked 22 December 2026. Riverwatch NI is independent and is not an emergency service.</p></div>`;
+    <li><a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">DfI Rivers live water levels</a></li></ul></section>
+  <p class="note full">Last checked 22 December 2026. Riverwatch NI is independent and is not an emergency service.</p></div></div>`;
 }
 
 function mapView() {
-  return `<div class="lead"><h1>Map</h1><p>Each dot is a DfI gauge with an outlook. Tap one for its level.</p></div>
+  return `<section class="hero tuck"><div class="wrap"><h1>Map</h1><p>Each dot is a DfI gauge with an outlook. Tap one for its level.</p></div></section><div class="wrap body up">
   <div id="map" class="mapbox"></div>
-  <div class="key"><span><i style="background:#1f6fa8"></i>Below its high mark</span><span><i style="background:#d98200"></i>Rise possible</span><span><i style="background:#b42318"></i>High or very high</span></div>`;
+  <div class="key"><span><i style="background:#1f6fa8"></i>Below its high mark</span><span><i style="background:#d98200"></i>Rise possible</span><span><i style="background:#b42318"></i>High or very high</span></div></div>`;
 }
 let leafletP;
 function loadLeaflet() {
@@ -538,28 +508,33 @@ function why(r) {
 }
 
 function river(r) {
-  const [cls, , text] = why(r), ans = answer(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
+  const [, , text] = why(r), ans = answer(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
   // rain_mm counts up from the reading, so each tile shows only what falls since the tile before it
   const shown = r.outlook.filter(o => o.hours_ahead > 1), mm = shown.map((o, i) => Math.max(0, o.rain_mm - (i ? shown[i - 1].rain_mm : 0)));
   const tiles = shown.map((o, i) => `<div class="tile${o.high >= r.high_mark_m ? " warn" : ""}${ukMs(o.uk_time) <= Date.now() ? " gone" : ""}"><div class="h"><b>${esc(hhmm(o.uk_time))}</b><br>${esc(dayLabel(o.uk_time))}</div><div class="m">${esc(m2(o.mid))} m</div><div class="r">${esc(m2(o.low))}–${esc(m2(o.high))}</div><div class="w${mm[i] < 0.1 ? " dry" : ""}">${mm[i] < 0.1 ? "Dry" : `<span class="vh">Rain </span><svg width="8" height="11" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C5.500 3 8 5 8 7.200a4 3.800 0 0 1-8 0C0 5 2.500 3 4 0z" fill="currentColor"/></svg> ${esc(mm[i].toFixed(1))} mm`}</div></div>`).join("");
   const at = st => DATA.find(x => x.station === st), up = r.model.upstream_gauges.map(at).filter(Boolean), dn = DATA.filter(x => x.model.upstream_gauges.includes(r.station));
   const link = (x, where) => `<li><a href="#river-${esc(slug(x))}"><span><b>${esc(name(x))}</b><small>${where}. ${esc(trend(x).text)}${dated(x) ? ` to ${esc(readAt(x))}` : ""}</small></span><span>${esc(m2(x.level_m))} m</span></a></li>`;
   const f = isFav(r), mine = myMarks(r), heads = headsUp(r), sc = (r.scorecard || []).slice().reverse();
-  return `<a class="back" href="#rivers">Back to rivers</a>
-  <div class="top"><div><h1>${esc(name(r))}</h1><div class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</div></div>
-  </div>
-  ${(() => { const t3 = trend(r), [stxt, scls] = STATUS[r.status] || [r.status, "s-calm"], top = Math.max(r.very_high_mark_m, r.level_m) * 1.05, pc = v => Math.min(100, v / top * 100).toFixed(1), gap = r.high_mark_m - r.level_m, e = nowEst(r);
-    return `<div class="answer ${cls}"><b>${esc(ans.text)}</b><p>${esc(text)}</p></div><div class="trio"><div><span>Height</span><b>${esc(m2(r.level_m))} m</b>${dated(r) ? `<small>at ${esc(readAt(r))}</small>` : ""}</div><div><span>Trend</span><b>${t3.arrow} ${t3.word}</b><small>${esc(t3.text.replace(/^Steady.*/, "little change in 3 h"))}</small></div><div class="${scls === "s-high" ? "t-high" : scls === "s-watch" ? "t-watch" : ""}"><span>State</span><b>${esc(stxt)}</b>${dated(r) ? `<small>at ${esc(readAt(r))}</small>` : ""}</div></div>
-    <div class="room"><div class="track" role="img" aria-label="Level ${esc(m2(r.level_m))} metres against a high mark of ${esc(m2(r.high_mark_m))} and a very high mark of ${esc(m2(r.very_high_mark_m))}"><div class="fill" style="width:${pc(r.level_m)}%"></div><i class="tick" style="left:${pc(r.high_mark_m)}%;background:var(--watch)"></i><i class="tick" style="left:${pc(r.very_high_mark_m)}%;background:var(--high)"></i></div>
-      <p>${dated(r) ? `At ${esc(readAt(r))}: ` : ""}${Math.abs(gap) < 0.005 ? `<b>Right at</b> the high mark (${esc(m2(r.high_mark_m))} m)` : gap > 0 ? `<b>${esc(m2(gap))} m</b> below the high mark (${esc(m2(r.high_mark_m))} m)` : `<b>${esc(m2(-gap))} m</b> above the high mark (${esc(m2(r.high_mark_m))} m)`}. Very high is ${esc(m2(r.very_high_mark_m))} m.</p>${e ? `<p>Going by the outlook, about <b>${esc(m2(e.mid))} m</b> now (range ${esc(m2(e.low))} to ${esc(m2(e.high))} m).</p>` : ""}</div>`; })()}
-  ${headsHtml(heads)}
+  const t3 = trend(r), [stxt] = STATUS[r.status] || [r.status], top = Math.max(r.very_high_mark_m, r.level_m) * 1.05, pc = v => Math.min(100, v / top * 100).toFixed(1), gap = r.high_mark_m - r.level_m, e = nowEst(r);
+  return `<section class="hero one"><div class="wrap"><a class="back" href="#rivers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to rivers</a>
+  <h1>${esc(name(r))}</h1><p class="sub">Reading ${esc(hhmm(r.reading_uk_time))} ${esc(dayLabel(r.reading_uk_time))} at DfI gauge ${esc(r.station.replace(/_/g, " "))}</p>
+  <div class="in"><div><div class="huge">${esc(m2(r.level_m))}<small>m${dated(r) ? ` at ${esc(readAt(r))}` : ""}</small></div>
+    <div class="tags"><span class="on">${esc(stxt)}</span><span>${t3.arrow} ${esc(t3.text)}</span></div></div>
+  <p class="say">${esc(ans.text)}</p></div></div></section>
+  <div class="wrap body">${headsHtml(heads)}<div class="cols">
+  <section class="panel room"><h2>${Math.abs(gap) < 0.005 ? "Right at the high mark" : `${esc(m2(Math.abs(gap)))} m ${gap > 0 ? "below" : "above"} the high mark`}</h2>
+    <div class="track" role="img" aria-label="Level ${esc(m2(r.level_m))} metres against a high mark of ${esc(m2(r.high_mark_m))} and a very high mark of ${esc(m2(r.very_high_mark_m))}"><div class="fill" style="width:${pc(r.level_m)}%"></div><i class="tick" style="left:${pc(r.high_mark_m)}%;background:var(--watch)"></i><i class="tick" style="left:${pc(r.very_high_mark_m)}%;background:var(--high)"></i></div>
+    <div class="key"><span><i style="background:var(--watch)"></i>High ${esc(m2(r.high_mark_m))} m</span><span><i style="background:var(--high)"></i>Very high ${esc(m2(r.very_high_mark_m))} m</span></div>
+    ${e ? `<p>That was at ${esc(readAt(r))}. Going by the outlook, about <b>${esc(m2(e.mid))} m</b> now (range ${esc(m2(e.low))} to ${esc(m2(e.high))} m).</p>` : ""}
+    <p>${esc(text)}</p></section>
+  <section class="panel plot"><h2>Last 48 hours and next 24</h2>
   <div class="fig" id="chart" data-st="${esc(slug(r))}" tabindex="0" role="group" aria-label="Chart of the last 48 hours and the next 24. Use the left and right arrow keys to read each time."><svg aria-hidden="true"></svg></div>
   <p class="readout idle" id="readout" role="status">Tap or drag along the chart to read a time.</p>
   <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
   <div class="tiles">${tiles}</div>
-  <p class="note">The drop in each box is the rain forecast since the box before${dated(r) ? `, starting from ${esc(readAt(r))}` : ", starting from the reading"}.</p>
-  <div class="acts" style="margin-top:14px"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${f ? "★ In my rivers" : "☆ Add to my rivers"}</button>${navigator.share || navigator.clipboard ? `<button class="btn" data-share="${esc(r.station)}">${navigator.share ? "Share" : "Copy to share"}</button>` : ""}<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#flood">Flood help</a></div>
-  ${up.length || dn.length ? `<div class="panel" style="margin-bottom:14px"><h3>On the same water</h3>${up.length ? "<p>A rise upstream can reach here later. The outlook above already allows for it.</p>" : ""}<ul class="links">${up.map(x => link(x, "Upstream")).join("")}${dn.map(x => link(x, "Downstream")).join("")}</ul></div>` : ""}
+  <p class="note">The drop in each box is the rain forecast since the box before${dated(r) ? `, starting from ${esc(readAt(r))}` : ", starting from the reading"}.</p></section>
+  <div class="side"><div class="acts"><button class="btn" data-fav="${esc(r.station)}" aria-pressed="${f}">${STAR}${f ? "In my rivers" : "Add to my rivers"}</button>${navigator.share || navigator.clipboard ? `<button class="btn" data-share="${esc(r.station)}">${navigator.share ? "Share" : "Copy to share"}</button>` : ""}<a class="btn" href="#flood">Flood help</a></div>
+  ${up.length || dn.length ? `<div class="panel"><h3>On the same water</h3>${up.length ? "<p>A rise upstream can reach here later. The outlook above already allows for it.</p>" : ""}<ul class="links">${up.map(x => link(x, "Upstream")).join("")}${dn.map(x => link(x, "Downstream")).join("")}</ul></div>` : ""}
   <div class="panel"><h3 id="marks" tabindex="-1">My marks</h3>
     <p>Add a level that matters to you, and what you will do when it comes. Marks stay on this phone.</p>
     ${mine.length ? `<ul class="mk">${mine.map((mk, i) => `<li><span><i></i>${esc(mk.label)}: ${mk.dir === "down" ? "falls" : "rises"} to <b>${esc(m2(mk.level))} m</b>${mk.todo ? `<span class="todo">To do: ${esc(mk.todo)}</span>` : ""}</span><button class="btn" data-rm="${i}" data-st="${esc(r.station)}" aria-label="Remove mark ${esc(mk.label)}">Remove</button></li>`).join("")}</ul>` : ""}
@@ -569,7 +544,8 @@ function river(r) {
       <label>Level (m)<input name="level" required type="number" step="0.01" min="0" max="15" inputmode="decimal" placeholder="${esc(m2(r.high_mark_m))}"></label>
       <label class="wide">What I will do (optional)<input name="todo" maxlength="80" placeholder="Move the car, fit the floodboard"></label>
       <div class="wide acts" style="margin:0"><button class="btn pri" type="submit">Add mark</button><button class="btn" type="button" data-uselevel="${esc(m2(r.level_m))}">Use latest level, ${esc(m2(r.level_m))} m</button></div>
-    </form></div></details>`}</div>
+    </form></div></details>`}</div></div>
+  <div class="after">
   ${(() => { const pf = PAST[r.station]; if (!pf || !pf[1].length) return ""; const d = day(r), top = Math.max(pf[1][0][1], d.high, r.level_m);
     const row = (cls, lab, v) => `<li class="${cls}"><div class="lab"><span>${lab}</span><b>${esc(m2(v))} m</b></div><div class="bar"><i style="width:${Math.max(2, Math.min(100, v / top * 100)).toFixed(1)}%"></i></div></li>`;
     return `<details class="fold"><summary>Past high water<small>${esc(m2(pf[1][0][1]))} m at most</small></summary><div>
@@ -586,12 +562,12 @@ function river(r) {
       <div><span>Highest on this record</span><b>${esc(m2(recMax(r)))} m</b></div>
       ${a24 ? `<div><span>Typical error a day ahead, in testing</span><b>${esc(a24.typical_error_cm)} cm</b></div>` : ""}
       <div><span>Upstream gauges used</span><b class="many">${esc(r.model.upstream_gauges.length ? r.model.upstream_gauges.join(", ").replace(/_/g, " ") : "None")}</b></div>
-    </div></div></details>`;
+    </div></div></details></div></div></div>`;
 }
 
 function reliable() {
-  return `<div class="rel"><h1>How reliable is this?</h1>
-  <p class="intro">Each river's model was trained on readings before 10 January 2024 and then tested on every hour from then to December 2026, fed the rain forecast that was issued the day before. That is the same position the app is in now, so these figures are what to expect.</p>
+  return `<section class="hero"><div class="wrap"><h1>How reliable is this?</h1>
+  <p>Each river's model was trained on readings before 10 January 2024 and then tested on every hour from then to December 2026, fed the rain forecast that was issued the day before. That is the same position the app is in now, so these figures are what to expect.</p></div></section><div class="wrap body">
   ${(() => { const all = DATA.flatMap(r => r.scorecard || []); if (!all.length) return "";
     const ins = all.filter(e => e.actual >= e.low && e.actual <= e.high).length, mae = k => (all.reduce((t, e) => t + Math.abs(e[k] - e.actual), 0) / all.length * 100).toFixed(1);
     const first = all.map(e => e.issued_uk).sort()[0];
@@ -610,7 +586,7 @@ function reliable() {
       <div class="stat"><div class="n">${esc(a.very_high_caught_24h_pct)}%</div><div class="t">of rises to a very high level flagged a day ahead</div></div>
       <div class="stat"><div class="n">${esc(a.very_high_watches_right_24h_pct)}%</div><div class="t">of those watches followed by a real rise</div></div>
     </div>
-    <div class="scroll"><table><thead><tr><th>Hours ahead</th><th>Less error than no change</th><th>Typical error</th><th>Error on big rises</th><th>Range held the outcome</th></tr></thead>
+    <div class="scroll" tabindex="0" role="region" aria-label="Test results for ${esc(name(r))}"><table><thead><tr><th>Hours ahead</th><th>Less error than no change</th><th>Typical error</th><th>Error on big rises</th><th>Range held the outcome</th></tr></thead>
     <tbody>${a.by_horizon.map(h => `<tr><td>${esc(h.hours_ahead)}</td><td>${esc(h.error_removed_pct)}%</td><td>${esc(h.typical_error_cm)} cm</td><td>${esc(h.big_rise_error_cm)} cm</td><td>${esc(h.band_holds_pct)}%</td></tr>`).join("")}</tbody></table></div>
     ${a.very_high_caught_24h_pct < 60 ? `<p class="note"><strong>Fair for big floods only.</strong> About half of the rises to a very high level here were not flagged a day ahead, so check the upper end of the range and official warnings.</p>` : ""}
     ${a.very_high_watches_right_24h_pct < 35 ? `<p class="note">Most watches here (about ${esc(100 - a.very_high_watches_right_24h_pct)} in 100) were not followed by a very high rise. Treat a watch as a reason to keep an eye on the river, not as a forecast of flooding.</p>` : ""}
@@ -657,6 +633,7 @@ function chart() {
   myMarks(r).filter(mk => mk.level > lo && mk.level < hi).forEach(mk => g += `<line x1="${L}" x2="${W - R}" y1="${y(mk.level)}" y2="${y(mk.level)}" stroke="var(--mine)" stroke-width="2" stroke-dasharray="3 5"/><text x="${W - R - 4}" y="${y(mk.level) + (mk.dir === "down" ? 15 : -6)}" text-anchor="end">${esc(mk.label)}</text>`);
   s.innerHTML = g + `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="2 4"/>`
     + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + nowLine + markTxt
+    + `<defs><linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".28"/><stop offset="1" stop-color="var(--water)" stop-opacity="0"/></linearGradient></defs><polygon points="${x(past[0][0])},${H - B} ${line} ${x(past[past.length - 1][0])},${H - B}" fill="url(#under)"/>`
     + `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`
     + `<polyline points="${mid}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="7 5"/>`
     + `<circle cx="${x(0)}" cy="${y(r.level_m)}" r="5" fill="var(--ink)"/><g id="cursor"></g>`;
@@ -692,6 +669,8 @@ function route(keep) {
   const ae = document.activeElement, at = keep && view.contains(ae) && ["data-flt", "data-near", "data-fav"].find(k => ae.hasAttribute(k)), sel = at && `[${at}="${ae.getAttribute(at)}"]`;
   view.innerHTML = h === "reliable" ? reliable() : h === "flood" ? floodHelp() : h === "map" ? mapView() : r ? river(r) : rivers();
   [["nav-rivers", !["reliable", "map", "flood"].includes(h)], ["nav-flood", h === "flood"], ["nav-map", h === "map"], ["nav-reliable", h === "reliable"]].forEach(([id, on]) => { const a = document.getElementById(id); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const tone = r ? why(r)[0] : ""; document.body.dataset.tone = tone;
+  document.querySelector('meta[name="theme-color"]').content = tone === "high" ? "#7d1a11" : "#0b3c4d";
   document.title = r ? `${name(r)} · Riverwatch NI` : h === "map" ? "Map · Riverwatch NI" : h === "reliable" ? "How reliable · Riverwatch NI" : h === "flood" ? "If it floods · Riverwatch NI" : "Riverwatch NI";
   const c = document.getElementById("chart");
   if (c) { chartObs.disconnect(); chartObs.observe(c); chart(); }
@@ -736,7 +715,7 @@ function staleBanner() {
   const b = document.getElementById("stale"), newest = DATA.map(r => r.issued_utc).sort().pop();
   const age = newest ? (Date.now() - new Date(newest.replace(" ", "T") + "Z").getTime()) / 36e5 : 0;
   b.hidden = !(age > 3);
-  if (!b.hidden) b.innerHTML = `Updated ${age < 48 ? Math.round(age) + " hours" : Math.round(age / 24) + " days"} ago, so levels may have changed. <a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">See live levels at DfI</a>`;
+  if (!b.hidden) b.innerHTML = `<div class="wrap"><p>Updated ${age < 48 ? Math.round(age) + " hours" : Math.round(age / 24) + " days"} ago, so levels may have changed. <a href="https://www.infrastructure-ni.gov.uk/articles/dfi-rivers-water-level-network">See live levels at DfI</a></p></div>`;
 }
 // Draw again with the time now, unless that would wipe something being typed or move the map
 function redraw() {
