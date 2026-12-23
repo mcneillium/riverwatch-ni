@@ -4,15 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riverwatch NI: privacy policy</title>
+<meta name="theme-color" content="#0b3c4d">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap">
 <style>
-body{font:17px/1.6 system-ui,sans-serif;color:#10232b;max-width:720px;margin:0 auto;padding:32px 20px 60px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:28px 0 8px}
-.soft{color:#4a5d66}a{color:#1b64be}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f6,#07151b);--ink:light-dark(#0e2029,#e6f0f3);--card:light-dark(#ffffff,#0f252e);--link:light-dark(#1b6496,#6db5e6)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Onest,system-ui,sans-serif}
+header{background:linear-gradient(#0b3c4d,#0f5268);color:#fff;padding:14px 0 76px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,4vw)}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#fff;text-decoration:none;font-weight:650;font-size:18px;letter-spacing:-.015em}
+.brand img{width:32px;height:32px;border-radius:9px}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.12;letter-spacing:-.022em;font-weight:650;margin:22px 0 8px}
+header p{margin:0;color:#d4e8ef}
+main{background:var(--card);border-radius:24px;padding:8px 24px 20px;margin:-44px auto 40px;max-width:calc(760px - 2*max(16px,4vw));width:calc(100% - 2*max(16px,4vw));box-shadow:0 8px 28px rgba(7,30,40,.08)}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.015em;font-weight:650;margin:26px 0 8px}
+p{margin:0 0 14px}ul{padding-left:20px;margin:0 0 14px}li{margin:0 0 10px}
+a{color:var(--link)}header a{color:#fff}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}header :focus-visible{outline-color:#ffc974}
 </style>
 </head>
 <body>
-<h1>Riverwatch NI: privacy policy</h1>
-<p class="soft">Last updated 22 December 2026. Applies to the Riverwatch NI website and Android app.</p>
+<header><div class="wrap">
+<a class="brand" href="index.html"><img src="icons/icon-192.png" alt="">Riverwatch NI</a>
+<h1>Privacy policy</h1>
+<p>Last updated 22 December 2026. Applies to the Riverwatch NI website and Android app.</p>
+</div></header>
+<main>
 
 <h2>The short version</h2>
 <p>Riverwatch NI does not ask for, collect, store or share any personal information. There are no accounts, no sign-in, no analytics, no advertising and no tracking.</p>
@@ -43,5 +62,6 @@ h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:28px 0
 
 <h2>Contact</h2>
 <p>Paul McNeill, via <a href="https://github.com/mcneillium/riverwatch-ni/issues">the project's GitHub page</a>.</p>
+</main>
 </body>
 </html>
