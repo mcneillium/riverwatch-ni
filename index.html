@@ -155,6 +155,12 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:12p
 .fig .lab-now{fill:var(--ink);font-weight:650}
 .fig .lab-high{fill:var(--watch);font-weight:650}
 .panel .readout{min-height:44px;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--ink)}
+.jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.jumps button{padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--link);border-radius:13px;font-size:13px;line-height:1.45;font-weight:600}
+.jumps button:hover,.jumps button[aria-pressed=true]{background:var(--wash);border-color:var(--water)}
+.jumps b{display:block;color:var(--ink);font-size:clamp(16px,3.5vw,21px);font-weight:600;font-variant-numeric:tabular-nums}
+.jumps small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.plot .change{margin:10px 0 6px;font-size:14px;color:var(--soft)}
 .panel .readout.idle{color:var(--soft)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:12px 0 0}
 .key i{display:inline-block;width:18px;height:10px;border-radius:5px;margin-right:7px;vertical-align:middle}
@@ -610,6 +616,36 @@ function why(r) {
   return ["", "", `${rainTxt}${ahead(r).length ? ` Even the top of the range (${m2(top)} m) stays ${m2(r.high_mark_m - top)} m below the high mark.` : ""}`];
 }
 
+// Chart shortcuts and the plotted line share one series. Never use forecast values here.
+function measured(r) {
+  const end = ukMs(r.reading_uk_time);
+  const pts = (r.last_48h || []).filter(p => Number.isFinite(p.level_m))
+    .map(p => ({h:(ukMs(p.uk_time) - end) / 36e5, uk:p.uk_time, v:p.level_m}))
+    .filter(p => p.h >= -48 && p.h < 0).sort((a,b) => a.h - b.h);
+  pts.push({h:0, uk:r.reading_uk_time, v:r.level_m});
+  return pts;
+}
+function readingJumps(r) {
+  const pts = measured(r), last = pts.length - 1;
+  if (!last) return '<p class="change">Only the latest measurement is available.</p>';
+  let low = 0, high = 0;
+  pts.forEach((p,i) => {
+    if (p.v <= pts[low].v) low = i;
+    if (p.v >= pts[high].v) high = i;
+  });
+  const prev = pts.find(p => p.h === -24);
+  const cm = prev && Math.round((r.level_m - prev.v) * 1000) / 10;
+  const change = !prev ? "No reading exactly 24 hours earlier." : cm === 0 ? "Unchanged from 24 hours earlier." :
+    `Latest reading ${Math.abs(cm)} cm ${cm > 0 ? "higher" : "lower"} than 24 hours earlier.`;
+  const gap = pts.some((p,i) => i && p.h - pts[i-1].h > 1);
+  const jump = (label,i) => {
+    const p = pts[i], time = local(p.uk).toLocaleDateString("en-GB",{weekday:"short"});
+    return `<button type="button" data-jump="${i}" aria-controls="chart readout" aria-pressed="false">${label}<b>${m2(p.v)} m</b><small>${esc(time)} ${esc(hhmm(p.uk))}</small></button>`;
+  };
+  return `<div class="jumps" role="group" aria-label="Jump to a measured level in the 48 hours ending at the last reading">
+    ${jump("Lowest",low)}${jump("Highest",high)}${jump("Latest",last)}</div>
+    <p class="change">${change}${gap ? " Gaps show missing measurements." : ""}</p>`;
+}
 function river(r) {
   const [, , text] = why(r), ans = answer(r), acc = r.accuracy, a24 = acc && acc.by_horizon.find(h => h.hours_ahead === 24);
   // rain_mm counts up from the reading, so each tile shows only what falls since the tile before it
@@ -632,6 +668,7 @@ function river(r) {
     <p>${esc(text)}</p></section>
   <section class="panel plot"><h2>${expired(r) ? "Past readings and outlook" : "48 h of readings and 24 h outlook"}</h2>
   ${expired(r) ? `<p class="note">The outlook ended at ${esc(stamp(day(r).uk_time))}. The shaded area shows the forecast made at the time.</p>` : ""}
+  ${readingJumps(r)}
   <div class="fig" id="chart" data-st="${esc(slug(r))}" tabindex="0" role="group" aria-label="Chart of the 48 hours before the reading and the 24 hours forecast afterwards. Use the left and right arrow keys to read each time."><svg aria-hidden="true"></svg></div>
   <p class="readout idle" id="readout" role="status">Tap or drag along the chart to read a time.</p>
   <div class="key"><span><i style="background:var(--ink)"></i>Measured</span><span><i style="background:var(--water)"></i>Most likely</span><span><i style="background:var(--wash);border:1px solid var(--water)"></i>Likely range (80%)</span><span><i style="background:var(--watch)"></i>High mark ${esc(m2(r.high_mark_m))} m</span>${mine.length ? `<span><i style="background:var(--mine)"></i>My marks</span>` : ""}</div>
@@ -722,9 +759,9 @@ function chart() {
   const r = DATA.find(x => slug(x) === box.dataset.st), s = box.querySelector("svg");
   const W = box.clientWidth, H = box.clientHeight, L = 46, R = 14, T = 28, B = 30;
   const t0 = local(r.reading_uk_time).getTime(), hr = 36e5;
-  const past = r.last_48h.map(p => [(local(p.uk_time) - t0) / hr, p.level_m]);
+  const past = measured(r);
   const fut = [{hours_ahead: 0, low: r.level_m, mid: r.level_m, high: r.level_m}, ...r.outlook];
-  const vals = [...past.map(p => p[1]), ...fut.map(o => o.low), ...fut.map(o => o.high)];
+  const vals = [...past.map(p => p.v), ...fut.map(o => o.low), ...fut.map(o => o.high)];
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const showMark = r.high_mark_m - hi < Math.max(0.6, (hi - lo) * 3);
   if (showMark) hi = Math.max(hi, r.high_mark_m);
@@ -742,22 +779,31 @@ function chart() {
   g += `<text x="${x(0) + (nowH ? 4 : 0)}" y="18" text-anchor="${nowH ? "end" : "middle"}">Read ${hhmm(r.reading_uk_time)}</text>`;
   const nowLine = nowH ? `<line x1="${x(nowH)}" x2="${x(nowH)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1.5"/><text class="lab-now" x="${Math.min(W - 32, Math.max(x(nowH) - 13, x(0) + 11))}" y="18">Now</text>` : "";
   const band = fut.map(o => `${x(o.hours_ahead)},${y(o.high)}`).join(" ") + " " + [...fut].reverse().map(o => `${x(o.hours_ahead)},${y(o.low)}`).join(" ");
-  const line = past.map(p => `${x(p[0])},${y(p[1])}`).join(" ");
+  const runs = [];
+  past.forEach((p,i) => {
+    if (!i || p.h - past[i-1].h > 1) runs.push([]);
+    runs[runs.length-1].push(p);
+  });
+  const observed = runs.map(run => {
+    const first = run[0], last = run[run.length-1];
+    if (run.length === 1) return `<circle cx="${x(first.h)}" cy="${y(first.v)}" r="2.5" fill="var(--ink)"/>`;
+    const line = run.map(p => `${x(p.h)},${y(p.v)}`).join(" ");
+    return `<polygon points="${x(first.h)},${H-B} ${line} ${x(last.h)},${H-B}" fill="url(#under)"/>
+      <polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }).join("");
   const mid = fut.map(o => `${x(o.hours_ahead)},${y(o.mid)}`).join(" ");
   const markTxt = showMark ? `<line x1="${L}" x2="${W - R}" y1="${y(r.high_mark_m)}" y2="${y(r.high_mark_m)}" stroke="var(--watch)" stroke-width="2" stroke-dasharray="6 5"/><text class="lab-high" x="${L + 6}" y="${y(r.high_mark_m) + (y(r.high_mark_m) - T < 18 ? 16 : -6)}">High mark</text>`
-    : `<text x="${W - R}" y="${T + 12}" text-anchor="end">High mark ${m2(r.high_mark_m)} m is ${m2(r.high_mark_m - r.level_m)} m above reading</text>`;
+    : `<text x="${W - R}" y="${T + 12}" text-anchor="end">High mark ${m2(r.high_mark_m)} m &#8593;</text>`;
   myMarks(r).filter(mk => mk.level > lo && mk.level < hi).forEach(mk => g += `<line x1="${L}" x2="${W - R}" y1="${y(mk.level)}" y2="${y(mk.level)}" stroke="var(--mine)" stroke-width="2" stroke-dasharray="3 5"/><text x="${W - R - 4}" y="${y(mk.level) + (mk.dir === "down" ? 15 : -6)}" text-anchor="end">${esc(mk.label)}</text>`);
   const rg = myRange(r), a = rg && Math.max(rg.lo, lo), b = rg && Math.min(rg.hi, hi);
   const rangeBand = rg && b > a ? `<rect x="${L}" width="${W - L - R}" y="${y(b)}" height="${y(a) - y(b)}" fill="var(--calm)" opacity=".13"/><text x="${L + 6}" y="${y(a) - 6}">My range</text>` : "";
   s.innerHTML = g + `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="var(--soft)" stroke-dasharray="2 4"/>`
     + rangeBand + `<polygon points="${band}" fill="var(--wash)" stroke="var(--water)" stroke-opacity=".4"/>` + nowLine + markTxt
-    + `<defs><linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".28"/><stop offset="1" stop-color="var(--water)" stop-opacity="0"/></linearGradient></defs><polygon points="${x(past[0][0])},${H - B} ${line} ${x(past[past.length - 1][0])},${H - B}" fill="url(#under)"/>`
-    + `<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`
+    + `<defs><linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".28"/><stop offset="1" stop-color="var(--water)" stop-opacity="0"/></linearGradient></defs>` + observed
     + `<polyline points="${mid}" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-dasharray="7 5"/>`
     + `<circle cx="${x(0)}" cy="${y(r.level_m)}" r="5" fill="var(--ink)"/><g id="cursor"></g>`;
   // Only real points can be picked: hourly readings, then the hours the outlook was issued for
-  geo = {x, y, T, base: H - B, pts: [...r.last_48h.map((p, i) => ({h: past[i][0], uk: p.uk_time, v: p.level_m})).filter(p => p.v != null && p.h < 0),
-    {h: 0, uk: r.reading_uk_time, v: r.level_m}, ...r.outlook.map(o => ({h: o.hours_ahead, uk: o.uk_time, v: o.mid, low: o.low, high: o.high}))]};
+  geo = {x, y, T, base: H - B, pts: [...past, ...r.outlook.map(o => ({h: o.hours_ahead, uk: o.uk_time, v: o.mid, low: o.low, high: o.high}))]};
   showPoint();
 }
 let geo = null, picked = null;
@@ -765,6 +811,7 @@ function showPoint() {
   const g = document.getElementById("cursor"), out = document.getElementById("readout");
   if (picked == null || !geo || !g) return;
   const p = geo.pts[picked]; if (!p) return;
+  view.querySelectorAll("[data-jump]").forEach(btn => btn.setAttribute("aria-pressed", String(Number(btn.dataset.jump) === picked)));
   g.innerHTML = `<line x1="${geo.x(p.h)}" x2="${geo.x(p.h)}" y1="${geo.T}" y2="${geo.base}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${geo.x(p.h)}" cy="${geo.y(p.v)}" r="6" fill="${p.low == null ? "var(--ink)" : "var(--water)"}" stroke="var(--card)" stroke-width="2"/>`;
   const html = `${esc(stamp(p.uk))}: ${p.low == null ? `<b>${m2(p.v)} m</b> measured` : `most likely <b>${m2(p.v)} m</b>, range ${m2(p.low)} to ${m2(p.high)} m`}`;
   out.classList.remove("idle"); if (out.innerHTML !== html) out.innerHTML = html;
@@ -801,6 +848,14 @@ function route(keep) {
   window.scrollTo(0, keep ? top : 0);
 }
 view.addEventListener("click", ev => {
+  const jump = ev.target.closest("[data-jump]");
+  if (jump) {
+    picked = Number(jump.dataset.jump);
+    showPoint();
+    const out = document.getElementById("readout");
+    if (out.getBoundingClientRect().bottom > innerHeight - 90) document.getElementById("chart").scrollIntoView({block:"center"});
+    return;
+  }
   const fav = ev.target.closest("[data-fav]"), rm = ev.target.closest("[data-rm]"), sh = ev.target.closest("[data-share]");
   if (ev.target.closest("[data-near]")) { nearMe(); return; }
   const ac = ev.target.closest("[data-addcopy]"), say = t => { mineMsg = t; const p = document.getElementById("minemsg"); if (p) p.textContent = t; };
